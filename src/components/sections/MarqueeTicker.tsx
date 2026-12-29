@@ -1,0 +1,10 @@
+export default function MarqueeTicker() {
+  const text = "USPCC CRUSHED STOCK • AIR-CUSHION FINISH • TRADITIONALLY CUT • LIMITED EDITION 2,500 • DESIGNED FOR CARDISTRY • ";
+  return (
+    <div className="overflow-hidden border-b border-ink/10 bg-signal py-3 text-white">
+      <div className="marquee-track whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.14em]">
+        <span>{text.repeat(6)}</span>
+      </div>
+    </div>
+  );
+}
