@@ -67,7 +67,7 @@ export default function AnatomySection() {
 
   return (
     <section ref={section} id="spec-sheet" data-active-layer={active} className="relative grid bg-carbon text-paper md:min-h-screen md:grid-cols-2">
-      <div className="relative flex items-center justify-center overflow-hidden border-b border-white/10 p-6 md:border-b-0 md:border-r md:p-10">
+      <div className="relative flex items-center justify-center overflow-hidden border-b border-white/15 p-6 md:border-b-0 md:border-r md:p-10">
         <div data-deck-anchor="anatomy" className="relative flex h-[340px] w-[280px] items-center justify-center sm:h-[420px] sm:w-[300px] md:h-[460px] md:w-[380px]">
           <div className="anatomy-2d-fallback relative h-full w-full">
             {layers.map((layer, index) => (
@@ -77,13 +77,13 @@ export default function AnatomySection() {
         </div>
       </div>
       <div className="relative z-40 flex flex-col justify-center bg-carbon p-6 md:p-12">
-        <p className="technical-label text-white/40">ANATOMY // 01—04</p>
+        <p className="technical-label text-silver">ANATOMY // 01—04</p>
         {layers.map((layer, index) => (
-          <button type="button" key={layer[0]} onClick={() => { setActive(index); deckJourney.anatomyActive = index; deckJourney.invalidate?.(); }} className={`grid grid-cols-[44px_1fr] border-b border-white/10 py-5 text-left transition-opacity ${index === active ? "opacity-100" : "opacity-35"}`}>
+          <button type="button" key={layer[0]} onClick={() => { setActive(index); deckJourney.anatomyActive = index; deckJourney.invalidate?.(); }} className={`grid grid-cols-[44px_1fr] border-b border-white/15 py-5 text-left transition-opacity ${index === active ? "opacity-100" : "opacity-35"}`}>
             <span className="font-mono text-xs text-silver">{layer[0]}</span>
             <span>
-              <strong className="block font-display text-xl md:text-2xl">{layer[1]}</strong>
-              <span className="mt-2 block font-mono text-[9px] tracking-[0.12em] text-white/50">{layer[2]} // {layer[3]}</span>
+              <strong className="block font-display text-xl font-extrabold uppercase md:text-2xl">{layer[1]}</strong>
+              <span className="mt-2 block font-mono text-[9px] tracking-[0.12em] text-silver">{layer[2]} // {layer[3]}</span>
             </span>
           </button>
         ))}

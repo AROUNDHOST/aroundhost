@@ -29,7 +29,7 @@ export default function Navbar() {
   }, [open]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 h-[72px] border-b border-ink/10 bg-paper/85 backdrop-blur-xl">
+    <header className="fixed inset-x-0 top-0 z-50 h-[72px] border-b border-stone bg-paper">
       <div className="mx-auto flex h-full max-w-[1600px] items-stretch px-4 md:px-8">
         <Link href="/" className="mr-auto flex items-center font-display text-[34px] font-extrabold leading-none tracking-[-0.065em] md:text-[46px]">
           AROUND
@@ -45,7 +45,7 @@ export default function Navbar() {
         <nav
           id="mobile-nav"
           aria-label="Main navigation"
-          className={`${open ? "flex" : "hidden"} absolute left-0 top-[71px] z-10 w-full flex-col border-b border-ink/10 bg-paper md:static md:flex md:w-auto md:flex-row md:border-0 md:bg-transparent`}
+          className={`${open ? "flex" : "hidden"} absolute left-0 top-[71px] z-10 w-full flex-col border-b border-stone bg-paper md:static md:flex md:w-auto md:flex-row md:border-0`}
         >
           {LINKS.map((item) => (
             <Link key={item} href={`/${item.toLowerCase()}`} onClick={() => setOpen(false)} className="nav-link">
@@ -53,11 +53,11 @@ export default function Navbar() {
             </Link>
           ))}
         </nav>
-        <div className="relative z-10 flex items-stretch">
+        <div className="relative z-10 flex items-stretch font-ui">
           <button
             type="button"
             onClick={() => setCurrency(currency === "EUR" ? "USD" : "EUR")}
-            className="flex min-w-12 items-center justify-center border-l border-ink/10 px-2 font-mono text-[11px] md:min-w-20 md:px-0"
+            className="flex min-w-12 items-center justify-center border-l border-stone px-2 font-ui text-[11px] font-medium tracking-[-.02em] text-graphite transition-colors hover:text-ink md:min-w-20 md:px-0"
             aria-label="Switch currency"
           >
             {currency === "EUR" ? "EUR €" : "USD $"}
@@ -65,21 +65,21 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => { setOpen(false); setCartOpen(true); }}
-            className="relative flex w-14 items-center justify-center border-l border-ink/10 md:w-16"
+            className="relative flex w-14 items-center justify-center border-l border-stone text-graphite transition-colors hover:text-ink md:w-16"
             aria-label={`Open cart with ${count} items`}
           >
-            <ShoppingBag size={19} strokeWidth={1.5} />
-            {count > 0 && <span className="absolute right-1.5 top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-carbon px-1 text-[9px] text-paper md:right-2">{count}</span>}
+            <ShoppingBag size={18} strokeWidth={1.5} />
+            {count > 0 && <span className="absolute right-1.5 top-2 flex h-4 min-w-4 items-center justify-center bg-carbon px-1 font-ui text-[9px] text-paper md:right-2">{count}</span>}
           </button>
           <button
             type="button"
             onClick={() => setOpen((value) => !value)}
-            className="flex w-12 items-center justify-center border-l border-ink/10 md:hidden"
+            className="flex w-12 items-center justify-center border-l border-stone text-graphite md:hidden"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="mobile-nav"
           >
-            {open ? <X size={20} strokeWidth={1.5} /> : <Menu size={20} strokeWidth={1.5} />}
+            {open ? <X size={19} strokeWidth={1.5} /> : <Menu size={19} strokeWidth={1.5} />}
           </button>
         </div>
       </div>

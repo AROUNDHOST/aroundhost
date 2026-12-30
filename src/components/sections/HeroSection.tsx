@@ -37,22 +37,22 @@ export default function HeroSection() {
   };
 
   return (
-    <section className="relative grid min-h-[calc(100vh-72px)] grid-cols-1 border-b border-ink/10 pt-[72px] md:grid-cols-[1.08fr_0.92fr]">
-      <div className="relative z-40 flex min-h-[620px] flex-col justify-between border-r border-ink/10 bg-paper p-6 md:p-10 lg:p-14">
+    <section className="relative grid min-h-[calc(100vh-72px)] grid-cols-1 border-b border-stone pt-[72px] md:grid-cols-[1.08fr_0.92fr]">
+      <div className="relative z-40 flex min-h-[620px] flex-col justify-between border-r border-stone bg-paper p-8 md:p-12 lg:p-16">
         <div className="flex items-center justify-between">
           <p className="technical-label text-graphite"><span className="mr-2 inline-block h-1.5 w-1.5 bg-ink" /> NEW DROP // 01</p>
           <p className="technical-label text-graphite hidden md:block">2500 DECKS ONLY</p>
         </div>
         <motion.div initial={{ opacity: 0, y: 35 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}>
           <h1 className="hero-title">ENGINEERED<br />FOR MOTION.</h1>
-          <p className="mt-7 max-w-xl text-sm leading-6 text-graphite md:text-base">
-            AROUND EDITION 01 — CRUSHED PREMIUM STOCK. DESIGNED FOR PACKET CUTS, FANS &amp; ISOLATIONS.
+          <p className="mt-8 max-w-xl text-[20px] leading-[1.4] text-ink">
+            AROUND EDITION 01 — crushed premium stock. Designed for packet cuts, fans &amp; isolations.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <button type="button" onClick={() => addItem(products[0])} className="magnetic-button flex h-14 items-center gap-8 bg-carbon px-5 text-xs font-bold uppercase text-paper">
+          <div className="mt-10 flex flex-wrap gap-3">
+            <button type="button" onClick={() => addItem(products[0])} className="btn-primary magnetic-button h-14 gap-8 px-6">
               Acquire Edition 01 — {formatPrice(products[0].price, currency)} <ArrowRight size={17} strokeWidth={1.5} />
             </button>
-            <a href="#spec-sheet" className="flex h-14 items-center gap-8 border border-ink/20 px-5 text-xs font-bold uppercase">
+            <a href="#spec-sheet" className="btn-outline h-14 gap-8 px-6 border-stone text-ink">
               Explore spec sheet <ArrowDownRight size={17} strokeWidth={1.5} />
             </a>
           </div>
