@@ -1,9 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { deckJourney } from "@/lib/deckJourneyState";
+
+// GSAP pin wraps the section in a pin-spacer, so its cleanup must run before
+// React unmounts the DOM nodes (otherwise removeChild throws NotFoundError).
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 const layers = [
   ["01", "VEGETABLE-BASED INK", "HI-CONTRAST / LOW MIGRATION", "DENSITY 14.2%"],
@@ -16,7 +20,7 @@ export default function AnatomySection() {
   const section = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     const mm = gsap.matchMedia();
 

@@ -113,7 +113,7 @@ export default function UnboxSection() {
               className="pointer-events-none absolute inset-0"
               style={{
                 backgroundImage:
-                  "linear-gradient(rgba(17,17,17,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(17,17,17,.05) 1px, transparent 1px)",
+                  "linear-gradient(rgba(23,23,23,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(23,23,23,.05) 1px, transparent 1px)",
                 backgroundSize: "48px 48px",
               }}
             />
@@ -158,7 +158,7 @@ export default function UnboxSection() {
                   i === step ? "bg-carbon text-paper" : "text-graphite"
                 } ${i < 2 ? "border-r border-ink/10" : ""}`}
               >
-                <span className={i === step ? "text-signal" : "text-ink"}>{s.index}</span>
+                <span className={i === step ? "text-silver" : "text-ink"}>{s.index}</span>
                 <span className="hidden sm:inline">{s.label}</span>
               </div>
             ))}

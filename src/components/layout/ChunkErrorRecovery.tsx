@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 
 const STORAGE_KEY = "around-chunk-reload-at";
-const COOLDOWN_MS = 60_000;
+const COOLDOWN_MS = 15_000;
 
 function isChunkError(message: string) {
   return (
