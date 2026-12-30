@@ -7,7 +7,7 @@ import Preloader from "@/components/layout/Preloader";
 import SmoothScroll from "@/components/layout/SmoothScroll";
 
 export const metadata: Metadata = {
-  title: "VORTEX // OBJECTS",
+  title: "AROUND // OBJECTS",
   description: "Engineered playing cards for cardistry.",
 };
 

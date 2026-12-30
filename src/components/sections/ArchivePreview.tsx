@@ -14,7 +14,7 @@ export default function ArchivePreview() {
           <article key={item.name} className="archive-card border-b border-ink/10 p-5 md:border-b-0 md:border-r md:last:border-r-0">
             <div className="relative aspect-[4/3] overflow-hidden" style={{ background: item.color }}>
               <div className="absolute left-1/2 top-1/2 h-[70%] w-[46%] -translate-x-1/2 -translate-y-1/2 rotate-6 border border-ink/40 bg-paper p-4 shadow-xl">
-                <div className="h-full border border-ink/30"><p className="mt-8 text-center font-mono text-[8px]">VORTEX</p></div>
+                <div className="h-full border border-ink/30"><p className="mt-8 text-center font-mono text-[8px]">AROUND</p></div>
               </div>
             </div>
             <div className="mt-5 flex items-end justify-between">

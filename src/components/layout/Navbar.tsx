@@ -14,10 +14,10 @@ export default function Navbar() {
     <header className="fixed inset-x-0 top-0 z-50 h-[72px] border-b border-ink/10 bg-paper/85 backdrop-blur-xl">
       <div className="mx-auto flex h-full max-w-[1600px] items-stretch px-4 md:px-8">
         <Link href="/" className="mr-auto flex items-center gap-3 font-display text-xl font-bold tracking-[-0.05em]">
-          VORTEX <span className="text-signal">//</span> OBJECTS
+          AROUND <span className="text-signal">//</span> OBJECTS
         </Link>
         <nav className={`${open ? "flex" : "hidden"} absolute left-0 top-[71px] w-full flex-col border-b border-ink/10 bg-paper md:static md:flex md:w-auto md:flex-row md:border-0 md:bg-transparent`}>
-          {["Shop", "Archive", "Craft"].map((item) => (
+          {["Shop", "Moves", "Archive", "Craft"].map((item) => (
             <Link key={item} href={`/${item.toLowerCase()}`} className="nav-link">
               {item}
             </Link>

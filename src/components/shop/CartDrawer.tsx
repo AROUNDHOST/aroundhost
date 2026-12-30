@@ -15,7 +15,7 @@ export default function CartDrawer() {
   const remaining = Math.max(0, 100 - amount);
 
   const checkout = () => {
-    setOrderId(`VTX-${Math.floor(10000 + Math.random() * 89999)}`);
+    setOrderId(`ARO-${Math.floor(10000 + Math.random() * 89999)}`);
     setStatus("complete");
     clearCart();
   };

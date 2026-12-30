@@ -33,7 +33,7 @@ export function createCardTexture(flip = false): HTMLCanvasElement {
   ctx.fillStyle = flip ? "#111111" : "#F4F3EF";
   ctx.font = "700 72px sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("VORTEX", 512, 690);
+  ctx.fillText("AROUND", 512, 690);
   ctx.font = "700 38px monospace";
   ctx.fillText("OBJECTS // 01", 512, 750);
   return canvas;
@@ -51,7 +51,7 @@ export function createTuckTexture(): HTMLCanvasElement {
   ctx.fillRect(0, 0, 1024, 240);
   ctx.fillStyle = "#F4F3EF";
   ctx.font = "800 116px sans-serif";
-  ctx.fillText("VORTEX", 68, 155);
+  ctx.fillText("AROUND", 68, 155);
   ctx.fillStyle = "#FF3B00";
   ctx.fillRect(68, 330, 888, 36);
   ctx.strokeStyle = "#111111";

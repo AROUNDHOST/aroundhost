@@ -26,13 +26,13 @@ export default function Footer() {
       </div>
       <div className="grid gap-8 p-6 md:grid-cols-3 md:p-12">
         <div>
-          <p className="font-display text-2xl font-bold">VORTEX // OBJECTS</p>
+          <p className="font-display text-2xl font-bold">AROUND // OBJECTS</p>
           <p className="mt-3 font-mono text-xs text-white/50">45.4642° N<br />9.1900° E — MILAN, IT</p>
         </div>
         <div className="flex gap-8 font-mono text-xs uppercase">
-          <Link href="/shop">Shop</Link><Link href="/archive">Archive</Link><Link href="/craft">Craft</Link>
+          <Link href="/shop">Shop</Link><Link href="/moves">Moves</Link><Link href="/archive">Archive</Link><Link href="/craft">Craft</Link>
         </div>
-        <p className="md:text-right font-mono text-xs text-white/50">© 2026 VORTEX OBJECTS<br />ALL RIGHTS RESERVED</p>
+        <p className="md:text-right font-mono text-xs text-white/50">© 2026 AROUND OBJECTS<br />ALL RIGHTS RESERVED</p>
       </div>
     </footer>
   );

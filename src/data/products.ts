@@ -9,7 +9,7 @@ export type Product = {
 };
 
 export const products: Product[] = [
-  { id: "vtx-01", slug: "edition-01", name: "VORTEX EDITION 01", edition: "KINETIC GEOMETRY", price: 16, stock: 142, category: "Deck" },
+  { id: "vtx-01", slug: "edition-01", name: "AROUND EDITION 01", edition: "KINETIC GEOMETRY", price: 16, stock: 142, category: "Deck" },
   { id: "vtx-6", slug: "half-brick", name: "HALF-BRICK // 6 DECKS", edition: "CUSTOM STICKER PACK", price: 86, stock: 38, category: "Brick" },
   { id: "vtx-12", slug: "full-brick", name: "FULL BRICK // 12 DECKS", edition: "COLLECTOR BRICK BOX", price: 154, stock: 12, category: "Brick" },
   { id: "vtx-sheet", slug: "uncut-sheet", name: "UNCUT SHEET", edition: "ARCHIVAL PRINT // 250", price: 24, stock: null, category: "Sheet" },

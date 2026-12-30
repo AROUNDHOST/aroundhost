@@ -2,8 +2,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Checkout // VORTEX OBJECTS",
-  description: "Vortex Objects simulated checkout confirmation.",
+  title: "Checkout // AROUND OBJECTS",
+  description: "AROUND Objects simulated checkout confirmation.",
 };
 
 export default function CheckoutPage() {
