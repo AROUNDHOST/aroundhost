@@ -64,7 +64,7 @@ export default function HomeDeckJourney() {
       if (!heroAnchor || !unboxAnchor || !unboxSection || !stickyEl) return;
 
       const anatomyAnchor = anatomy3D ? document.querySelector<HTMLElement>('[data-deck-anchor="anatomy"]') : null;
-      const craftSection = anatomy3D ? document.getElementById("craft") : null;
+      const anatomySection = anatomy3D ? document.getElementById("spec-sheet") : null;
 
       const visibleH = 2 * CAMERA_Z * Math.tan((FOV_DEG * Math.PI) / 360);
       const visibleW = visibleH * (vw / vh);
@@ -80,15 +80,15 @@ export default function HomeDeckJourney() {
       const uEndScroll = unboxTopDoc - stickyTop + stickyRunway;
 
       let uToA = 0;
-      let craftBottomScreen = 0;
+      let anatomyBottomScreen = 0;
       let anatRect = { left: unboxRect.left, top: unboxRect.top, width: unboxRect.width, height: unboxRect.height };
 
-      if (anatomy3D && craftSection && anatomyAnchor) {
-        const parent = craftSection.parentElement;
-        const boxEl = parent && parent.classList.contains("pin-spacer") ? parent : craftSection;
-        const craftTopDoc = boxEl.getBoundingClientRect().top + scrollY;
-        uToA = clamp01((scrollY - uEndScroll) / Math.max(1, craftTopDoc - uEndScroll));
-        craftBottomScreen = craftSection.getBoundingClientRect().bottom;
+      if (anatomy3D && anatomySection && anatomyAnchor) {
+        const parent = anatomySection.parentElement;
+        const boxEl = parent && parent.classList.contains("pin-spacer") ? parent : anatomySection;
+        const anatomyTopDoc = boxEl.getBoundingClientRect().top + scrollY;
+        uToA = clamp01((scrollY - uEndScroll) / Math.max(1, anatomyTopDoc - uEndScroll));
+        anatomyBottomScreen = anatomySection.getBoundingClientRect().bottom;
         const r = anatomyAnchor.getBoundingClientRect();
         anatRect = { left: r.left, top: r.top, width: r.width, height: r.height };
       }
@@ -127,7 +127,7 @@ export default function HomeDeckJourney() {
       deckJourney.anatomyBlend = anatomyBlend;
 
       const inView = anatomy3D
-        ? craftBottomScreen > vh * 0.12
+        ? anatomyBottomScreen > vh * 0.12
         : unboxSectionRect.bottom > stickyTop + vh * 0.12;
       deckJourney.inViewRange = inView;
       applyFrameloop();
