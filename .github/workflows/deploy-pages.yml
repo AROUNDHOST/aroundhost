@@ -33,7 +33,7 @@ jobs:
       - name: Build static site
         run: npm run build
         env:
-          NEXT_BASE_PATH: /aroundhost
+          NEXT_BASE_PATH: /aroundplayingcards
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
