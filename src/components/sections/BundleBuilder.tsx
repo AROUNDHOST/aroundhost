@@ -20,7 +20,7 @@ export default function BundleBuilder() {
       <div className="flex flex-col justify-between border-r border-ink/10 p-6 md:p-10">
         <p className="technical-label">QUANTITY CONFIGURATOR</p>
         <h2 className="section-title mt-16 max-w-sm">Build your brick.</h2>
-        <p className="mt-6 max-w-sm text-sm leading-6 text-graphite">Bundle automatically. Save up to 20% and unlock express shipping.</p>
+        <p className="mt-6 max-w-sm text-sm leading-6 text-graphite">Save up to 20% with bundle pricing. Half-brick and full brick unlock free express shipping.</p>
       </div>
       <div>
         {bundles.map((bundle, index) => (

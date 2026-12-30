@@ -17,7 +17,9 @@ export default function AnatomySection() {
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
-    const ctx = gsap.context(() => {
+    const mm = gsap.matchMedia();
+
+    mm.add("(min-width: 768px) and (min-height: 640px)", () => {
       const trigger = ScrollTrigger.create({
         trigger: section.current,
         start: "top top",
@@ -27,16 +29,28 @@ export default function AnatomySection() {
         onUpdate: (self) => setActive(Math.min(3, Math.floor(self.progress * 4))),
       });
       return () => trigger.kill();
-    }, section);
-    return () => ctx.revert();
+    });
+
+    mm.add("(max-width: 767px), (max-height: 639px)", () => {
+      const trigger = ScrollTrigger.create({
+        trigger: section.current,
+        start: "top 70%",
+        end: "bottom 35%",
+        scrub: true,
+        onUpdate: (self) => setActive(Math.min(3, Math.floor(self.progress * 4))),
+      });
+      return () => trigger.kill();
+    });
+
+    return () => mm.revert();
   }, []);
 
   return (
-    <section ref={section} id="craft" className="grid min-h-screen bg-carbon text-paper md:grid-cols-2">
-      <div className="relative flex items-center justify-center overflow-hidden border-r border-white/10 p-10">
-        <div className="relative h-[420px] w-[300px]">
+    <section ref={section} id="craft" className="grid bg-carbon text-paper md:min-h-screen md:grid-cols-2">
+      <div className="relative flex items-center justify-center overflow-hidden border-b border-white/10 p-6 md:border-b-0 md:border-r md:p-10">
+        <div className="relative h-[340px] w-[280px] sm:h-[420px] sm:w-[300px]">
           {layers.map((layer, index) => (
-            <div key={layer[0]} className="absolute left-1/2 top-1/2 h-[280px] w-[200px] border border-white/45 transition-all duration-700" style={{ transform: `translate(-50%, calc(-50% + ${(index - active) * 26}px)) rotate(${-20 + index * 13 + active * 2}deg)`, background: index === 0 ? "#F4F3EF" : index === 1 ? "#FF3B00" : index === 2 ? "#EAE8E1" : "#111111", zIndex: 4 - index, opacity: index <= active ? 1 : 0.25 }} />
+            <div key={layer[0]} className="absolute left-1/2 top-1/2 h-[240px] w-[170px] border border-white/45 transition-all duration-700 sm:h-[280px] sm:w-[200px]" style={{ transform: `translate(-50%, calc(-50% + ${(index - active) * 26}px)) rotate(${-20 + index * 13 + active * 2}deg)`, background: index === 0 ? "#F4F3EF" : index === 1 ? "#FF3B00" : index === 2 ? "#EAE8E1" : "#111111", zIndex: 4 - index, opacity: index <= active ? 1 : 0.25 }} />
           ))}
         </div>
       </div>

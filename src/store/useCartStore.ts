@@ -1,8 +1,10 @@
 "use client";
 
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
-import type { Product } from "@/data/products";
+import { persist, type PersistOptions } from "zustand/middleware";
+import { products, type Product } from "@/data/products";
+
+export const FREE_SHIPPING_THRESHOLD = 80;
 
 export type CartItem = Product & { quantity: number };
 export type DemoOrder = {
@@ -29,6 +31,43 @@ type CartState = {
   placeDemoOrder: () => DemoOrder | null;
 };
 
+type PersistedCart = {
+  items: { id: string; quantity: number }[];
+  lastOrder: DemoOrder | null;
+  currency: "EUR" | "USD";
+};
+
+const persistOptions: PersistOptions<CartState, PersistedCart> = {
+  name: "around-cart",
+  version: 1,
+  skipHydration: true,
+  partialize: (state) => ({
+    items: state.items.map(({ id, quantity }) => ({ id, quantity })),
+    lastOrder: state.lastOrder,
+    currency: state.currency,
+  }),
+  merge: (persistedState, currentState) => {
+    const persisted = (persistedState ?? {}) as Partial<PersistedCart>;
+    const items: CartItem[] = [];
+
+    for (const entry of persisted.items ?? []) {
+      const product = products.find((item) => item.id === entry.id);
+      if (!product || product.stock === null || product.stock <= 0) continue;
+      const rawQuantity = Number.isFinite(entry.quantity) ? Math.floor(entry.quantity) : 1;
+      const quantity = Math.min(Math.max(1, rawQuantity), product.stock);
+      items.push({ ...product, quantity });
+    }
+
+    return {
+      ...currentState,
+      items,
+      lastOrder: persisted.lastOrder ?? null,
+      currency: persisted.currency === "USD" ? "USD" : "EUR",
+      cartOpen: false,
+    };
+  },
+};
+
 export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
@@ -40,16 +79,17 @@ export const useCartStore = create<CartState>()(
       setCartOpen: (cartOpen) => set({ cartOpen }),
       addItem: (product, quantity = 1) =>
         set((state) => {
-          if (product.stock === null || product.stock <= 0 || quantity <= 0) return state;
-          const existing = state.items.find((item) => item.id === product.id);
-          const nextQuantity = Math.min((existing?.quantity ?? 0) + quantity, product.stock);
+          const catalogProduct = products.find((item) => item.id === product.id) ?? product;
+          if (catalogProduct.stock === null || catalogProduct.stock <= 0 || quantity <= 0) return state;
+          const existing = state.items.find((item) => item.id === catalogProduct.id);
+          const nextQuantity = Math.min((existing?.quantity ?? 0) + quantity, catalogProduct.stock);
           return {
             cartOpen: true,
             items: existing
               ? state.items.map((item) =>
-                  item.id === product.id ? { ...item, quantity: nextQuantity } : item,
+                  item.id === catalogProduct.id ? { ...item, quantity: nextQuantity } : item,
                 )
-              : [...state.items, { ...product, quantity: nextQuantity }],
+              : [...state.items, { ...catalogProduct, quantity: nextQuantity }],
           };
         }),
       increment: (id) =>
@@ -83,6 +123,6 @@ export const useCartStore = create<CartState>()(
         return order;
       },
     }),
-    { name: "vortex-cart" },
+    persistOptions,
   ),
 );

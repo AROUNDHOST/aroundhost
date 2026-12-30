@@ -3,16 +3,74 @@
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { Minus, Plus, X, ArrowRight } from "lucide-react";
-import { useState } from "react";
-import { useCartStore } from "@/store/useCartStore";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { FREE_SHIPPING_THRESHOLD, useCartStore } from "@/store/useCartStore";
 import { formatPrice } from "@/lib/utils";
 
 export default function CartDrawer() {
   const { items, cartOpen, setCartOpen, increment, decrement, removeItem, currency, placeDemoOrder, subtotal } = useCartStore();
   const [status, setStatus] = useState<"cart" | "complete">("cart");
   const [orderId, setOrderId] = useState("");
+  const asideRef = useRef<HTMLElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const lastFocusedRef = useRef<HTMLElement | null>(null);
   const amount = subtotal();
-  const remaining = Math.max(0, 100 - amount);
+  const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - amount);
+
+  useEffect(() => {
+    try {
+      window.localStorage.removeItem("vortex-cart");
+    } catch {
+      // Ignore storage errors
+    }
+    void useCartStore.persist.rehydrate();
+  }, []);
+
+  const close = useCallback(() => {
+    setCartOpen(false);
+    setStatus((current) => (current === "complete" ? "cart" : current));
+  }, [setCartOpen]);
+
+  useEffect(() => {
+    if (!cartOpen) return;
+    lastFocusedRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const focusFrame = requestAnimationFrame(() => closeButtonRef.current?.focus({ preventScroll: true }));
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        close();
+        return;
+      }
+      if (event.key !== "Tab" || !asideRef.current) return;
+
+      const focusable = Array.from(
+        asideRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      );
+      if (focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+
+      if (event.shiftKey && (active === first || !asideRef.current.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      cancelAnimationFrame(focusFrame);
+      window.removeEventListener("keydown", onKeyDown);
+      lastFocusedRef.current?.focus({ preventScroll: true });
+    };
+  }, [cartOpen, close]);
 
   const checkout = () => {
     const order = placeDemoOrder();
@@ -21,20 +79,26 @@ export default function CartDrawer() {
     setStatus("complete");
   };
 
-  const close = () => {
-    setCartOpen(false);
-    if (status === "complete") setStatus("cart");
-  };
-
   return (
     <AnimatePresence>
       {cartOpen && (
         <>
-          <motion.button aria-label="Close cart" className="fixed inset-0 z-[60] bg-carbon/35 backdrop-blur-sm" onClick={close} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
-          <motion.aside className="fixed bottom-0 right-0 top-0 z-[70] flex w-full max-w-[480px] flex-col bg-paper" initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ duration: 0.45, ease: [0.76, 0, 0.24, 1] }}>
-            <div className="flex h-[72px] items-center border-b border-ink/10 px-6">
-              <h2 className="font-display text-xl font-bold">CART // {items.reduce((sum, item) => sum + item.quantity, 0).toString().padStart(2, "0")}</h2>
-              <button type="button" onClick={close} className="ml-auto" aria-label="Close cart"><X strokeWidth={1.5} /></button>
+          <motion.button type="button" aria-label="Close cart" tabIndex={-1} className="fixed inset-0 z-[60] bg-carbon/40" onClick={close} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
+          <motion.aside
+            ref={asideRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cart-drawer-title"
+            data-lenis-prevent
+            className="fixed bottom-0 right-0 top-0 z-[70] flex w-full max-w-[480px] flex-col bg-paper"
+            initial={{ x: "100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "100%" }}
+            transition={{ duration: 0.45, ease: [0.76, 0, 0.24, 1] }}
+          >
+            <div className="flex h-[72px] shrink-0 items-center border-b border-ink/10 px-6">
+              <h2 id="cart-drawer-title" className="font-display text-xl font-bold">CART // {items.reduce((sum, item) => sum + item.quantity, 0).toString().padStart(2, "0")}</h2>
+              <button ref={closeButtonRef} type="button" onClick={close} className="ml-auto p-1" aria-label="Close cart"><X strokeWidth={1.5} /></button>
             </div>
             {status === "complete" ? (
               <div className="m-auto max-w-sm p-8 text-center">
@@ -45,11 +109,11 @@ export default function CartDrawer() {
               </div>
             ) : (
               <>
-                <div className="border-b border-ink/10 p-6">
-                  <p className="font-mono text-[10px] uppercase">{remaining > 0 ? `Add ${formatPrice(remaining, currency)} more for free shipping` : "Free express shipping unlocked"}</p>
-                  <div className="mt-3 h-1 bg-ink/10"><motion.div className="h-full bg-signal" animate={{ width: `${Math.min(100, (amount / 100) * 100)}%` }} /></div>
+                <div className="shrink-0 border-b border-ink/10 p-6">
+                  <p className="font-mono text-[10px] uppercase">{remaining > 0 ? `Add ${formatPrice(remaining, currency)} more for free express shipping` : "Free express shipping unlocked"}</p>
+                  <div className="mt-3 h-1 bg-ink/10"><motion.div className="h-full bg-signal" animate={{ width: `${Math.min(100, (amount / FREE_SHIPPING_THRESHOLD) * 100)}%` }} /></div>
                 </div>
-                <div className="flex-1 overflow-y-auto p-6">
+                <div data-lenis-prevent data-lenis-prevent-wheel className="flex-1 overflow-y-auto overscroll-contain p-6">
                   {items.length === 0 ? (
                     <p className="py-16 text-center font-mono text-xs uppercase text-graphite">Cart contains no objects.</p>
                   ) : items.map((item) => (
@@ -72,7 +136,7 @@ export default function CartDrawer() {
                     </div>
                   ))}
                 </div>
-                <div className="border-t border-ink/10 p-6">
+                <div className="shrink-0 border-t border-ink/10 p-6">
                   <div className="mb-5 flex justify-between"><span className="font-mono text-xs">SUBTOTAL</span><span className="font-mono text-lg">{formatPrice(amount, currency)}</span></div>
                   <button type="button" disabled={items.length === 0} onClick={checkout} className="flex h-14 w-full items-center justify-between bg-signal px-5 text-xs font-bold uppercase text-white disabled:opacity-40">
                     Create demo order <ArrowRight size={18} strokeWidth={1.5} />

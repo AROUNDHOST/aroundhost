@@ -30,7 +30,7 @@ export default function ShopPage() {
       </div>
       <div className="grid md:grid-cols-3">
         {visible.map((product) => (
-          <article key={product.id} className="border-b border-r border-ink/10 p-5 md:nth-[3n]:border-r-0">
+          <article key={product.id} className="border-b border-r border-ink/10 p-5 md:[&:nth-child(3n)]:border-r-0">
             <div className="card-art relative aspect-[4/5]"><div className="card-object"><div className="card-face card-front" /><div className="card-face card-back" /></div></div>
             <div className="mt-5 flex justify-between">
               <Link href={`/product/${product.slug}`} className="group">
