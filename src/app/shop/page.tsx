@@ -5,24 +5,27 @@ import { useState } from "react";
 import { products } from "@/data/products";
 import { useCartStore } from "@/store/useCartStore";
 import { Plus } from "lucide-react";
+import { formatPrice } from "@/lib/utils";
 
-const filters = ["All", "Decks", "Bricks", "Uncut Sheets", "Apparel"];
+const filters = [
+  { label: "All", category: null },
+  { label: "Decks", category: "Deck" },
+  { label: "Bricks", category: "Brick" },
+  { label: "Uncut Sheets", category: "Sheet" },
+] as const;
 
 export default function ShopPage() {
-  const [filter, setFilter] = useState("All");
-  const addItem = useCartStore((state) => state.addItem);
-  const visible = filter === "All" ? products : products.filter((product) =>
-    filter === "Decks" ? product.category === "Deck" :
-    filter === "Bricks" ? product.category === "Brick" :
-    filter === "Uncut Sheets" ? product.category === "Sheet" : product.category === "Apparel",
-  );
+  const [filter, setFilter] = useState<(typeof filters)[number]["label"]>("All");
+  const { addItem, currency } = useCartStore();
+  const selectedFilter = filters.find((item) => item.label === filter);
+  const visible = products.filter((product) => selectedFilter?.category === null || product.category === selectedFilter?.category);
 
   return (
     <section className="pt-[72px]">
       <div className="flex min-h-56 flex-col justify-between border-b border-ink/10 p-6 md:flex-row md:items-end md:p-10">
         <div><p className="technical-label">OBJECTS // 01—04</p><h1 className="page-title mt-4">Shop</h1></div>
         <div className="mt-8 flex flex-wrap gap-2 md:mt-0">
-          {filters.map((item) => <button type="button" key={item} onClick={() => setFilter(item)} className={`border px-4 py-2 font-mono text-[9px] uppercase ${filter === item ? "border-carbon bg-carbon text-white" : "border-ink/15"}`}>{item}</button>)}
+          {filters.map((item) => <button type="button" key={item.label} aria-pressed={filter === item.label} onClick={() => setFilter(item.label)} className={`border px-4 py-2 font-mono text-[9px] uppercase ${filter === item.label ? "border-carbon bg-carbon text-white" : "border-ink/15"}`}>{item.label}</button>)}
         </div>
       </div>
       <div className="grid md:grid-cols-3">
@@ -34,7 +37,10 @@ export default function ShopPage() {
                 <h2 className="font-display text-lg font-bold group-hover:text-signal">{product.name}</h2>
                 <p className="mt-2 font-mono text-[9px] text-graphite">{product.edition}</p>
               </Link>
-              <div className="text-right"><p className="font-mono text-sm">€{product.price}</p><button type="button" onClick={() => addItem(product)} className="mt-4 flex h-10 w-10 items-center justify-center border border-ink/20" aria-label={`Add ${product.name}`}><Plus size={16} /></button></div>
+              <div className="text-right">
+                <p className="font-mono text-sm">{formatPrice(product.price, currency)}</p>
+                <button type="button" disabled={product.stock === null || product.stock === 0} onClick={() => addItem(product)} className="mt-4 flex h-10 w-10 items-center justify-center border border-ink/20 disabled:cursor-not-allowed disabled:opacity-30" aria-label={product.stock === null || product.stock === 0 ? `${product.name} is sold out` : `Add ${product.name}`}><Plus size={16} /></button>
+              </div>
             </div>
           </article>
         ))}

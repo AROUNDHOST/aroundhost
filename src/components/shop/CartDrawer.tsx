@@ -8,16 +8,17 @@ import { useCartStore } from "@/store/useCartStore";
 import { formatPrice } from "@/lib/utils";
 
 export default function CartDrawer() {
-  const { items, cartOpen, setCartOpen, increment, decrement, removeItem, currency, clearCart, subtotal } = useCartStore();
+  const { items, cartOpen, setCartOpen, increment, decrement, removeItem, currency, placeDemoOrder, subtotal } = useCartStore();
   const [status, setStatus] = useState<"cart" | "complete">("cart");
   const [orderId, setOrderId] = useState("");
   const amount = subtotal();
   const remaining = Math.max(0, 100 - amount);
 
   const checkout = () => {
-    setOrderId(`ARO-${Math.floor(10000 + Math.random() * 89999)}`);
+    const order = placeDemoOrder();
+    if (!order) return;
+    setOrderId(order.id);
     setStatus("complete");
-    clearCart();
   };
 
   const close = () => {
@@ -37,9 +38,9 @@ export default function CartDrawer() {
             </div>
             {status === "complete" ? (
               <div className="m-auto max-w-sm p-8 text-center">
-                <p className="technical-label text-signal">ORDER CONFIRMED</p>
+                <p className="technical-label text-signal">DEMO ORDER CREATED</p>
                 <h3 className="mt-5 font-display text-5xl font-bold">#{orderId}</h3>
-                <p className="mt-5 text-sm text-graphite">Payment simulated successfully. A full order summary has been generated.</p>
+                <p className="mt-5 text-sm text-graphite">No payment was processed. Your demo order and item summary are saved in this browser.</p>
                 <Link href="/checkout" onClick={close} className="mt-8 flex h-14 w-full items-center justify-center bg-carbon text-xs font-bold uppercase text-white">View confirmation</Link>
               </div>
             ) : (
@@ -63,7 +64,7 @@ export default function CartDrawer() {
                           <div className="flex h-9 items-center border border-ink/15">
                             <button type="button" onClick={() => decrement(item.id)} className="w-8" aria-label="Decrease quantity"><Minus size={12} className="mx-auto" /></button>
                             <span className="w-7 text-center font-mono text-xs">{item.quantity}</span>
-                            <button type="button" onClick={() => increment(item.id)} className="w-8" aria-label="Increase quantity"><Plus size={12} className="mx-auto" /></button>
+                            <button type="button" disabled={item.stock === null || item.quantity >= item.stock} onClick={() => increment(item.id)} className="w-8 disabled:opacity-30" aria-label="Increase quantity"><Plus size={12} className="mx-auto" /></button>
                           </div>
                           <p className="font-mono text-xs">{formatPrice(item.price * item.quantity, currency)}</p>
                         </div>
@@ -74,7 +75,7 @@ export default function CartDrawer() {
                 <div className="border-t border-ink/10 p-6">
                   <div className="mb-5 flex justify-between"><span className="font-mono text-xs">SUBTOTAL</span><span className="font-mono text-lg">{formatPrice(amount, currency)}</span></div>
                   <button type="button" disabled={items.length === 0} onClick={checkout} className="flex h-14 w-full items-center justify-between bg-signal px-5 text-xs font-bold uppercase text-white disabled:opacity-40">
-                    Proceed to checkout <ArrowRight size={18} strokeWidth={1.5} />
+                    Create demo order <ArrowRight size={18} strokeWidth={1.5} />
                   </button>
                 </div>
               </>

@@ -5,11 +5,12 @@ import { ArrowDownRight, ArrowRight } from "lucide-react";
 import { useCartStore } from "@/store/useCartStore";
 import { products } from "@/data/products";
 import { motion } from "framer-motion";
+import { formatPrice } from "@/lib/utils";
 
 const DeckCanvas = dynamic(() => import("@/components/three/DeckCanvas"), { ssr: false });
 
 export default function HeroSection() {
-  const addItem = useCartStore((state) => state.addItem);
+  const { addItem, currency } = useCartStore();
   return (
     <section className="relative grid min-h-[calc(100vh-72px)] grid-cols-1 border-b border-ink/10 pt-[72px] md:grid-cols-[1.08fr_0.92fr]">
       <div className="relative z-10 flex min-h-[620px] flex-col justify-between border-r border-ink/10 p-6 md:p-10 lg:p-14">
@@ -24,7 +25,7 @@ export default function HeroSection() {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <button type="button" onClick={() => addItem(products[0])} className="magnetic-button flex h-14 items-center gap-8 bg-signal px-5 text-xs font-bold uppercase text-white">
-              Acquire Edition 01 — €16 <ArrowRight size={17} strokeWidth={1.5} />
+              Acquire Edition 01 — {formatPrice(products[0].price, currency)} <ArrowRight size={17} strokeWidth={1.5} />
             </button>
             <a href="#craft" className="flex h-14 items-center gap-8 border border-ink/20 px-5 text-xs font-bold uppercase">
               Explore spec sheet <ArrowDownRight size={17} strokeWidth={1.5} />

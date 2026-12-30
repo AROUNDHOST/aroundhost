@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Environment, RoundedBox } from "@react-three/drei";
+import { RoundedBox } from "@react-three/drei";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { createCardTexture, createTuckTexture } from "@/lib/proceduralTextures";
@@ -58,7 +58,6 @@ export default function DeckCanvas({ fan = true }: { fan?: boolean }) {
       <directionalLight position={[4, 6, 7]} intensity={3.2} />
       <spotLight position={[-5, 4, 5]} intensity={12} angle={0.32} penumbra={0.7} color="#00E5FF" />
       <DeckModel fan={fan} />
-      <Environment preset="warehouse" />
     </Canvas>
   );
 }

@@ -4,9 +4,10 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import { products } from "@/data/products";
 import { useCartStore } from "@/store/useCartStore";
+import { formatPrice } from "@/lib/utils";
 
 export default function DropShowcase() {
-  const addItem = useCartStore((state) => state.addItem);
+  const { addItem, currency } = useCartStore();
   return (
     <section className="border-b border-ink/10">
       <div className="flex items-end justify-between px-6 py-10 md:px-10">
@@ -33,8 +34,8 @@ export default function DropShowcase() {
                 <p className="mt-2 font-mono text-[10px] text-graphite">{product.edition}</p>
               </Link>
               <div className="text-right">
-                <p className="font-mono text-sm">€{product.price}</p>
-                <button type="button" onClick={() => addItem(product)} className="mt-4 flex h-10 w-10 items-center justify-center border border-ink/20 transition-colors hover:bg-carbon hover:text-white" aria-label={`Add ${product.name} to cart`}>
+                <p className="font-mono text-sm">{formatPrice(product.price, currency)}</p>
+                <button type="button" disabled={product.stock === null || product.stock === 0} onClick={() => addItem(product)} className="mt-4 flex h-10 w-10 items-center justify-center border border-ink/20 transition-colors hover:bg-carbon hover:text-white disabled:cursor-not-allowed disabled:opacity-30" aria-label={product.stock === null || product.stock === 0 ? `${product.name} is sold out` : `Add ${product.name} to cart`}>
                   <Plus size={16} strokeWidth={1.5} />
                 </button>
               </div>

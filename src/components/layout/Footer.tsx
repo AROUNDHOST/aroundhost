@@ -1,12 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import { useState } from "react";
 
 export default function Footer() {
-  const [subscribed, setSubscribed] = useState(false);
-
   return (
     <footer className="bg-carbon text-paper">
       <div className="grid border-b border-white/15 md:grid-cols-[1.4fr_1fr]">
@@ -14,15 +10,12 @@ export default function Footer() {
           <p className="technical-label text-white/50">DROP TRANSMISSION</p>
           <h2 className="mt-5 max-w-xl font-display text-4xl font-bold uppercase leading-[0.95] md:text-6xl">Join the next release.</h2>
         </div>
-        <form className="flex items-end border-t border-white/15 p-6 md:border-l md:border-t-0 md:p-12" onSubmit={(event) => { event.preventDefault(); setSubscribed(true); }}>
-          <label className="w-full">
-            <span className="technical-label text-white/50">EMAIL ADDRESS</span>
-            <div className="mt-4 flex border-b border-white/50">
-              <input className="h-14 min-w-0 flex-1 bg-transparent outline-none placeholder:text-white/30" type="email" placeholder={subscribed ? "Transmission confirmed." : "you@domain.com"} disabled={subscribed} required />
-              <button type="submit" aria-label="Subscribe" className="flex h-14 w-14 items-center justify-center"><ArrowUpRight /></button>
-            </div>
-          </label>
-        </form>
+        <div className="flex items-end border-t border-white/15 p-6 md:border-l md:border-t-0 md:p-12">
+          <div>
+            <p className="technical-label text-white/50">NEWSLETTER // COMING SOON</p>
+            <p className="mt-4 max-w-md text-sm leading-6 text-white/70">Sign-ups will open when the mailing-list service is connected.</p>
+          </div>
+        </div>
       </div>
       <div className="grid gap-8 p-6 md:grid-cols-3 md:p-12">
         <div>

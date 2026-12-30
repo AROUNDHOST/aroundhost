@@ -46,7 +46,7 @@ export default function MovesLibrary() {
               <button type="button" onClick={() => setPlaying((value) => !value)} className="flex h-12 w-12 items-center justify-center border border-white/30 hover:bg-white hover:text-carbon" aria-label={playing ? "Pause animation" : "Play animation"}>
                 {playing ? <Pause size={17} /> : <Play size={17} />}
               </button>
-              <button type="button" onClick={() => setResetKey((value) => value + 1)} className="flex h-12 w-12 items-center justify-center border border-white/30 hover:bg-white hover:text-carbon" aria-label="Replay animation">
+              <button type="button" onClick={() => { setResetKey((value) => value + 1); setPlaying(true); }} className="flex h-12 w-12 items-center justify-center border border-white/30 hover:bg-white hover:text-carbon" aria-label="Replay animation">
                 <RotateCcw size={17} />
               </button>
             </div>

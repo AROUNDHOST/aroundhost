@@ -28,7 +28,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         <h1 className="mt-16 font-display text-5xl font-bold uppercase leading-[0.9]">{product.name}</h1>
         <p className="mt-5 max-w-md text-sm leading-6 text-graphite">{product.edition}. Engineered for clean fans, packet cuts and controlled aerials.</p>
         <div className="mt-auto pt-16">
-          <p className="font-mono text-2xl">€{product.price}</p>
           <ProductActions product={product} />
           <Link href="/shop" className="mt-5 inline-flex border-b border-ink pb-2 text-xs font-bold uppercase">Return to shop</Link>
         </div>

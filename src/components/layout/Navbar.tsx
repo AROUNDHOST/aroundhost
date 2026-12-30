@@ -18,10 +18,13 @@ export default function Navbar() {
         </Link>
         <nav className={`${open ? "flex" : "hidden"} absolute left-0 top-[71px] w-full flex-col border-b border-ink/10 bg-paper md:static md:flex md:w-auto md:flex-row md:border-0 md:bg-transparent`}>
           {["Shop", "Moves", "Archive", "Craft"].map((item) => (
-            <Link key={item} href={`/${item.toLowerCase()}`} className="nav-link">
+            <Link key={item} href={`/${item.toLowerCase()}`} onClick={() => setOpen(false)} className="nav-link">
               {item}
             </Link>
           ))}
+          <button type="button" onClick={() => setCurrency(currency === "EUR" ? "USD" : "EUR")} className="nav-link md:hidden" aria-label="Switch currency">
+            Currency // {currency === "EUR" ? "EUR €" : "USD $"}
+          </button>
         </nav>
         <div className="flex items-stretch">
           <button
@@ -36,7 +39,7 @@ export default function Navbar() {
             <ShoppingBag size={19} strokeWidth={1.5} />
             {count > 0 && <span className="absolute right-2 top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-signal px-1 text-[9px] text-white">{count}</span>}
           </button>
-          <button type="button" onClick={() => setOpen((value) => !value)} className="flex w-14 items-center justify-center border-l border-ink/10 md:hidden" aria-label="Toggle menu">
+          <button type="button" onClick={() => setOpen((value) => !value)} className="flex w-14 items-center justify-center border-l border-ink/10 md:hidden" aria-label="Toggle menu" aria-expanded={open}>
             <Menu size={20} strokeWidth={1.5} />
           </button>
         </div>
