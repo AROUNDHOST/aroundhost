@@ -64,9 +64,17 @@ export default function UnboxSection() {
       onUpdate: update,
       onRefresh: update,
     });
+    // Also update synchronously on native scroll/resize so step copy and progress
+    // bar never lag a frame behind the visual scroll position.
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
     update();
 
-    return () => trigger.kill();
+    return () => {
+      trigger.kill();
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
   }, []);
 
   const current = STEPS[step];

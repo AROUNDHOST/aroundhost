@@ -143,7 +143,7 @@ export default function HomeDeckJourney() {
         if (anatomyBlend > 0.98 && anatomy3D) stage = "anatomy";
         else if (uToA > 0.01 && anatomy3D) stage = "to-anatomy";
         else if (scrollY >= unboxTopDoc - stickyTop - vh * 0.1) stage = "unbox";
-        if (w.dataset.stage !== stage) w.dataset.stage = stage;
+        if (w.dataset.deckStage !== stage) w.dataset.deckStage = stage;
       }
 
       if (reduced) {
