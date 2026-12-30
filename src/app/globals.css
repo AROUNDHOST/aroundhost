@@ -178,6 +178,11 @@ button { cursor: pointer; }
   .magnetic-button { width: 100%; justify-content: space-between; }
 }
 
+.anatomy-2d-fallback { display: block; }
+@media (min-width: 768px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  .anatomy-2d-fallback { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

@@ -72,3 +72,66 @@ export function createTuckTexture(): HTMLCanvasElement {
   ctx.fillText("CUSTOM SEAL // 0001 OF 2500", 68, 1310);
   return canvas;
 }
+
+/**
+ * Tileable linen air-cushion embossing normal map.
+ * Simulates the cross-hatched micro-dimples pressed into crushed bee stock.
+ */
+export function createLinenNormalTexture(size = 256): HTMLCanvasElement {
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return canvas;
+
+  const image = ctx.createImageData(size, size);
+  const data = image.data;
+  const freq = (Math.PI * 2 * 16) / size;
+
+  const heightAt = (x: number, y: number) =>
+    Math.sin(x * freq) * 0.5 +
+    Math.sin(y * freq) * 0.5 +
+    Math.sin((x + y) * freq * 0.5) * 0.35 +
+    Math.sin((x - y) * freq * 0.5) * 0.35;
+
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const dx = heightAt(x + 1, y) - heightAt(x - 1, y);
+      const dy = heightAt(x, y + 1) - heightAt(x, y - 1);
+      const nx = -dx * 0.85;
+      const ny = -dy * 0.85;
+      const nz = 1;
+      const len = Math.sqrt(nx * nx + ny * ny + nz * nz);
+      const i = (y * size + x) * 4;
+      data[i] = Math.round(((nx / len) * 0.5 + 0.5) * 255);
+      data[i + 1] = Math.round(((ny / len) * 0.5 + 0.5) * 255);
+      data[i + 2] = Math.round(((nz / len) * 0.5 + 0.5) * 255);
+      data[i + 3] = 255;
+    }
+  }
+
+  ctx.putImageData(image, 0, 0);
+  return canvas;
+}
+
+export function createTuckFlapTexture(): HTMLCanvasElement {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 300;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return canvas;
+
+  ctx.fillStyle = "#EAE8E1";
+  ctx.fillRect(0, 0, 1024, 300);
+  ctx.fillStyle = "#111111";
+  ctx.fillRect(0, 0, 1024, 120);
+  ctx.fillStyle = "#F4F3EF";
+  ctx.font = "800 78px sans-serif";
+  ctx.fillText("AROUND", 56, 90);
+  ctx.fillStyle = "#FF3B00";
+  ctx.fillRect(56, 160, 912, 24);
+  ctx.fillStyle = "#111111";
+  ctx.font = "700 34px monospace";
+  ctx.fillText("EDITION 01 // 52 + 2", 56, 256);
+  return canvas;
+}

@@ -5,8 +5,9 @@ import { gsap } from "gsap";
 
 export default function Preloader({ children }: { children: React.ReactNode }) {
   const [visible, setVisible] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
   const countRef = useRef<HTMLParagraphElement>(null);
+  const leftRef = useRef<HTMLDivElement>(null);
+  const rightRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let alreadyLoaded = false;
@@ -42,11 +43,11 @@ export default function Preloader({ children }: { children: React.ReactNode }) {
               }
             },
           });
-          tl.to(".preloader-panel-left", { xPercent: -100, duration: 0.9, ease: "expo.inOut" }, 0);
-          tl.to(".preloader-panel-right", { xPercent: 100, duration: 0.9, ease: "expo.inOut" }, 0);
+          if (leftRef.current) tl.to(leftRef.current, { xPercent: -100, duration: 0.9, ease: "expo.inOut" }, 0);
+          if (rightRef.current) tl.to(rightRef.current, { xPercent: 100, duration: 0.9, ease: "expo.inOut" }, 0);
         },
       });
-    }, rootRef);
+    });
 
     return () => ctx.revert();
   }, []);
@@ -54,9 +55,9 @@ export default function Preloader({ children }: { children: React.ReactNode }) {
   return (
     <>
       {visible && (
-        <div ref={rootRef} className="fixed inset-0 z-[100] flex overflow-hidden text-paper">
-          <div className="preloader-panel-left absolute inset-y-0 left-0 w-1/2 bg-carbon" />
-          <div className="preloader-panel-right absolute inset-y-0 right-0 w-1/2 bg-carbon" />
+        <div className="fixed inset-0 z-[100] flex overflow-hidden text-paper">
+          <div ref={leftRef} className="preloader-panel-left absolute inset-y-0 left-0 w-1/2 bg-carbon" />
+          <div ref={rightRef} className="preloader-panel-right absolute inset-y-0 right-0 w-1/2 bg-carbon" />
           <div className="relative z-10 m-auto text-center">
             <p ref={countRef} className="font-mono text-6xl font-light md:text-8xl">000</p>
             <p className="mt-4 font-mono text-[9px] uppercase tracking-[0.18em] text-white/50">LAT 45.4642° N // LON 9.1900° E</p>
