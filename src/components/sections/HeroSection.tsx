@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { ArrowDownRight, ArrowRight } from "lucide-react";
 import { useCartStore } from "@/store/useCartStore";
 import { products } from "@/data/products";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { formatPrice } from "@/lib/utils";
 
 const DeckCanvas = dynamic(() => import("@/components/three/DeckCanvas"), { ssr: false });

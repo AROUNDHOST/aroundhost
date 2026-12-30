@@ -15,12 +15,9 @@ export default function Preloader({ children }: { children: React.ReactNode }) {
     } catch {
       // Ignore storage access errors
     }
-    if (alreadyLoaded) {
-      setVisible(false);
-      return;
-    }
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (alreadyLoaded || reducedMotion) return;
 
-    setVisible(true);
     const ctx = gsap.context(() => {
       const counter = { value: 0 };
       gsap.to(counter, {
@@ -28,6 +25,7 @@ export default function Preloader({ children }: { children: React.ReactNode }) {
         delay: 0.12,
         duration: 1.25,
         ease: "power2.inOut",
+        onStart: () => setVisible(true),
         onUpdate: () => {
           if (countRef.current) {
             countRef.current.textContent = String(Math.round(counter.value)).padStart(3, "0");

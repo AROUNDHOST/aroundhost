@@ -1,6 +1,17 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f4f3ef;
+  --color-concrete: #eae8e1;
+  --color-carbon: #0d0d0d;
+  --color-ink: #111111;
+  --color-graphite: #666560;
+  --color-signal: #ff3b00;
+  --color-cyan: #00e5ff;
+  --font-display: "Arial Narrow", "Helvetica Neue", sans-serif;
+  --font-body: Arial, "Helvetica Neue", sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
 
 :root {
   --paper: #f4f3ef;
@@ -8,9 +19,6 @@
   --carbon: #0d0d0d;
   --ink: #111111;
   --signal: #ff3b00;
-  --font-display: "Arial Narrow", "Helvetica Neue", sans-serif;
-  --font-body: Arial, "Helvetica Neue", sans-serif;
-  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
 
 * { box-sizing: border-box; }
@@ -19,7 +27,7 @@ body {
   margin: 0;
   color: var(--ink);
   background: var(--paper);
-  font-family: var(--font-body), sans-serif;
+  font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
 }
 body::before {
@@ -40,7 +48,7 @@ button { cursor: pointer; }
 ::-webkit-scrollbar-thumb { background: var(--ink); border: 2px solid var(--paper); }
 
 .technical-label {
-  font-family: var(--font-mono), monospace;
+  font-family: var(--font-mono);
   font-size: 10px;
   line-height: 1.2;
   letter-spacing: .12em;
@@ -51,7 +59,7 @@ button { cursor: pointer; }
   align-items: center;
   border-bottom: 1px solid rgba(17,17,17,.1);
   padding: 18px 24px;
-  font-family: var(--font-mono), monospace;
+  font-family: var(--font-mono);
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: .08em;
@@ -62,7 +70,7 @@ button { cursor: pointer; }
 }
 .hero-title {
   max-width: 100%;
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-display);
   font-size: clamp(3.5rem, 7.4vw, 8rem);
   font-weight: 800;
   line-height: .88;
@@ -70,7 +78,7 @@ button { cursor: pointer; }
   text-transform: uppercase;
 }
 .section-title {
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-display);
   font-size: clamp(2.25rem, 5vw, 4.5rem);
   line-height: .92;
   letter-spacing: -.045em;
@@ -78,7 +86,7 @@ button { cursor: pointer; }
   font-weight: 800;
 }
 .page-title {
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-display);
   font-size: clamp(4rem, 10vw, 9rem);
   line-height: .85;
   letter-spacing: -.055em;
