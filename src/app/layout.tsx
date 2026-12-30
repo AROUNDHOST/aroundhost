@@ -5,6 +5,7 @@ import Footer from "@/components/layout/Footer";
 import CartDrawer from "@/components/shop/CartDrawer";
 import Preloader from "@/components/layout/Preloader";
 import SmoothScroll from "@/components/layout/SmoothScroll";
+import ChunkErrorRecovery from "@/components/layout/ChunkErrorRecovery";
 
 export const metadata: Metadata = {
   title: "AROUND // OBJECTS",
@@ -15,6 +16,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body>
+        <ChunkErrorRecovery />
         <SmoothScroll>
           <Preloader>
             <Navbar />
