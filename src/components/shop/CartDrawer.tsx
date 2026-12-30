@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { Minus, Plus, X, ArrowRight } from "lucide-react";
 import { useState } from "react";
@@ -8,20 +9,13 @@ import { formatPrice } from "@/lib/utils";
 
 export default function CartDrawer() {
   const { items, cartOpen, setCartOpen, increment, decrement, removeItem, currency, clearCart, subtotal } = useCartStore();
-  const [status, setStatus] = useState<"cart" | "processing" | "complete">("cart");
+  const [status, setStatus] = useState<"cart" | "complete">("cart");
   const [orderId, setOrderId] = useState("");
   const amount = subtotal();
   const remaining = Math.max(0, 100 - amount);
 
-  const checkout = async () => {
-    setStatus("processing");
-    const response = await fetch("/api/checkout", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items, currency, subtotal: amount }),
-    });
-    const data = (await response.json()) as { orderId: string };
-    setOrderId(data.orderId);
+  const checkout = () => {
+    setOrderId(`VTX-${Math.floor(10000 + Math.random() * 89999)}`);
     setStatus("complete");
     clearCart();
   };
@@ -46,7 +40,7 @@ export default function CartDrawer() {
                 <p className="technical-label text-signal">ORDER CONFIRMED</p>
                 <h3 className="mt-5 font-display text-5xl font-bold">#{orderId}</h3>
                 <p className="mt-5 text-sm text-graphite">Payment simulated successfully. A full order summary has been generated.</p>
-                <button type="button" onClick={close} className="mt-8 h-14 w-full bg-carbon text-xs font-bold uppercase text-white">Continue browsing</button>
+                <Link href="/checkout" onClick={close} className="mt-8 flex h-14 w-full items-center justify-center bg-carbon text-xs font-bold uppercase text-white">View confirmation</Link>
               </div>
             ) : (
               <>
@@ -79,8 +73,8 @@ export default function CartDrawer() {
                 </div>
                 <div className="border-t border-ink/10 p-6">
                   <div className="mb-5 flex justify-between"><span className="font-mono text-xs">SUBTOTAL</span><span className="font-mono text-lg">{formatPrice(amount, currency)}</span></div>
-                  <button type="button" disabled={items.length === 0 || status === "processing"} onClick={checkout} className="flex h-14 w-full items-center justify-between bg-signal px-5 text-xs font-bold uppercase text-white disabled:opacity-40">
-                    {status === "processing" ? "Processing..." : "Proceed to checkout"} <ArrowRight size={18} strokeWidth={1.5} />
+                  <button type="button" disabled={items.length === 0} onClick={checkout} className="flex h-14 w-full items-center justify-between bg-signal px-5 text-xs font-bold uppercase text-white disabled:opacity-40">
+                    Proceed to checkout <ArrowRight size={18} strokeWidth={1.5} />
                   </button>
                 </div>
               </>

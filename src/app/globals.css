@@ -8,6 +8,9 @@
   --carbon: #0d0d0d;
   --ink: #111111;
   --signal: #ff3b00;
+  --font-display: "Arial Narrow", "Helvetica Neue", sans-serif;
+  --font-body: Arial, "Helvetica Neue", sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
 
 * { box-sizing: border-box; }

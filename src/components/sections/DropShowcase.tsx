@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Plus } from "lucide-react";
 import { products } from "@/data/products";
 import { useCartStore } from "@/store/useCartStore";
@@ -27,10 +28,10 @@ export default function DropShowcase() {
               <p className="absolute right-4 top-4 technical-label">0{index + 1}</p>
             </div>
             <div className="flex min-h-32 items-start justify-between border-t border-ink/10 p-5">
-              <div>
-                <h3 className="font-display text-lg font-bold">{product.name}</h3>
+              <Link href={`/product/${product.slug}`} className="group">
+                <h3 className="font-display text-lg font-bold group-hover:text-signal">{product.name}</h3>
                 <p className="mt-2 font-mono text-[10px] text-graphite">{product.edition}</p>
-              </div>
+              </Link>
               <div className="text-right">
                 <p className="font-mono text-sm">€{product.price}</p>
                 <button type="button" onClick={() => addItem(product)} className="mt-4 flex h-10 w-10 items-center justify-center border border-ink/20 transition-colors hover:bg-carbon hover:text-white" aria-label={`Add ${product.name} to cart`}>

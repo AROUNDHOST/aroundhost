@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { products } from "@/data/products";
 import { useCartStore } from "@/store/useCartStore";
@@ -29,7 +30,10 @@ export default function ShopPage() {
           <article key={product.id} className="border-b border-r border-ink/10 p-5 md:nth-[3n]:border-r-0">
             <div className="card-art relative aspect-[4/5]"><div className="card-object"><div className="card-face card-front" /><div className="card-face card-back" /></div></div>
             <div className="mt-5 flex justify-between">
-              <div><h2 className="font-display text-lg font-bold">{product.name}</h2><p className="mt-2 font-mono text-[9px] text-graphite">{product.edition}</p></div>
+              <Link href={`/product/${product.slug}`} className="group">
+                <h2 className="font-display text-lg font-bold group-hover:text-signal">{product.name}</h2>
+                <p className="mt-2 font-mono text-[9px] text-graphite">{product.edition}</p>
+              </Link>
               <div className="text-right"><p className="font-mono text-sm">€{product.price}</p><button type="button" onClick={() => addItem(product)} className="mt-4 flex h-10 w-10 items-center justify-center border border-ink/20" aria-label={`Add ${product.name}`}><Plus size={16} /></button></div>
             </div>
           </article>

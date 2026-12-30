@@ -1,9 +1,19 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { products } from "@/data/products";
+import ProductActions from "@/components/shop/ProductActions";
 
 export function generateStaticParams() {
   return products.map((product) => ({ slug: product.slug }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const product = products.find((item) => item.slug === slug);
+  return product
+    ? { title: `${product.name} // VORTEX OBJECTS`, description: product.edition }
+    : { title: "Object not found // VORTEX OBJECTS" };
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -17,7 +27,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         <p className="technical-label">{product.category} // {product.id}</p>
         <h1 className="mt-16 font-display text-5xl font-bold uppercase leading-[0.9]">{product.name}</h1>
         <p className="mt-5 max-w-md text-sm leading-6 text-graphite">{product.edition}. Engineered for clean fans, packet cuts and controlled aerials.</p>
-        <div className="mt-auto pt-16"><p className="font-mono text-2xl">€{product.price}</p><Link href="/shop" className="mt-6 flex h-14 w-full items-center justify-center bg-signal text-xs font-bold uppercase text-white">Return to shop</Link></div>
+        <div className="mt-auto pt-16">
+          <p className="font-mono text-2xl">€{product.price}</p>
+          <ProductActions product={product} />
+          <Link href="/shop" className="mt-5 inline-flex border-b border-ink pb-2 text-xs font-bold uppercase">Return to shop</Link>
+        </div>
       </div>
     </section>
   );
