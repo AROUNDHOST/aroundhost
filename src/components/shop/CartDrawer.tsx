@@ -102,20 +102,20 @@ export default function CartDrawer() {
             </div>
             {status === "complete" ? (
               <div className="m-auto max-w-sm p-8 text-center">
-                <p className="technical-label text-signal">DEMO ORDER CREATED</p>
+                <p className="technical-label text-graphite">DEMO ORDER CREATED</p>
                 <h3 className="mt-5 font-display text-5xl font-bold">#{orderId}</h3>
-                <p className="mt-5 text-sm text-graphite">No payment was processed. Your demo order and item summary are saved in this browser.</p>
-                <Link href="/checkout" onClick={close} className="mt-8 flex h-14 w-full items-center justify-center bg-carbon text-xs font-bold uppercase text-white">View confirmation</Link>
+                <p className="mt-5 text-sm text-graphite">No payment was processed. Your demo order is saved in this browser.</p>
+                <Link href="/checkout" onClick={close} className="mt-8 flex h-14 w-full items-center justify-center bg-carbon text-xs font-bold uppercase text-paper">View confirmation</Link>
               </div>
             ) : (
               <>
                 <div className="shrink-0 border-b border-ink/10 p-6">
-                  <p className="font-mono text-[10px] uppercase">{remaining > 0 ? `Add ${formatPrice(remaining, currency)} more for free express shipping` : "Free express shipping unlocked"}</p>
-                  <div className="mt-3 h-1 bg-ink/10"><motion.div className="h-full bg-signal" animate={{ width: `${Math.min(100, (amount / FREE_SHIPPING_THRESHOLD) * 100)}%` }} /></div>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-graphite">{remaining > 0 ? `Free express shipping // ${formatPrice(remaining, currency)} away` : "Free express shipping unlocked"}</p>
+                  <div className="mt-3 h-px bg-ink/10"><motion.div className="h-full bg-carbon" animate={{ width: `${Math.min(100, (amount / FREE_SHIPPING_THRESHOLD) * 100)}%` }} /></div>
                 </div>
                 <div data-lenis-prevent data-lenis-prevent-wheel className="flex-1 overflow-y-auto overscroll-contain p-6">
                   {items.length === 0 ? (
-                    <p className="py-16 text-center font-mono text-xs uppercase text-graphite">Cart contains no objects.</p>
+                    <p className="py-16 text-center font-mono text-xs uppercase text-graphite">Your cart is empty.</p>
                   ) : items.map((item) => (
                     <div key={item.id} className="grid grid-cols-[88px_1fr] gap-4 border-b border-ink/10 py-5">
                       <div className="card-art h-[112px]"><div className="mini-card" /></div>
@@ -138,7 +138,7 @@ export default function CartDrawer() {
                 </div>
                 <div className="shrink-0 border-t border-ink/10 p-6">
                   <div className="mb-5 flex justify-between"><span className="font-mono text-xs">SUBTOTAL</span><span className="font-mono text-lg">{formatPrice(amount, currency)}</span></div>
-                  <button type="button" disabled={items.length === 0} onClick={checkout} className="flex h-14 w-full items-center justify-between bg-signal px-5 text-xs font-bold uppercase text-white disabled:opacity-40">
+                  <button type="button" disabled={items.length === 0} onClick={checkout} className="flex h-14 w-full items-center justify-between bg-carbon px-5 text-xs font-bold uppercase text-paper disabled:opacity-40">
                     Create demo order <ArrowRight size={18} strokeWidth={1.5} />
                   </button>
                 </div>

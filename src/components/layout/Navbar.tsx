@@ -69,7 +69,7 @@ export default function Navbar() {
             aria-label={`Open cart with ${count} items`}
           >
             <ShoppingBag size={19} strokeWidth={1.5} />
-            {count > 0 && <span className="absolute right-1.5 top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-signal px-1 text-[9px] text-white md:right-2">{count}</span>}
+            {count > 0 && <span className="absolute right-1.5 top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-carbon px-1 text-[9px] text-paper md:right-2">{count}</span>}
           </button>
           <button
             type="button"

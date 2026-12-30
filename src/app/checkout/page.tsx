@@ -3,7 +3,7 @@ import CheckoutConfirmation from "@/components/shop/CheckoutConfirmation";
 
 export const metadata: Metadata = {
   title: "Checkout // AROUND",
-  description: "AROUND Objects simulated checkout confirmation.",
+  description: "AROUND demo order confirmation.",
 };
 
 export default function CheckoutPage() {

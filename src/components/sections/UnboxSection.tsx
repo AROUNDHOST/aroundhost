@@ -83,41 +83,29 @@ export default function UnboxSection() {
     <section ref={sectionRef} id="unbox" className="relative h-[280vh] bg-paper md:h-[320vh]" aria-label="Unboxing and fan">
       <div ref={stickyRef} data-unbox-sticky className="sticky top-[72px] flex h-[calc(100vh-72px)] flex-col overflow-hidden bg-paper">
         <div className="relative z-40 flex items-center justify-between border-b border-ink/10 bg-paper px-6 py-4 md:px-10">
-          <p className="technical-label">
-            <span className="mr-2 inline-block h-2 w-2 bg-signal" /> UNBOX PROTOCOL // EDITION 01
+          <p className="technical-label text-graphite">
+            <span className="mr-2 inline-block h-1.5 w-1.5 bg-ink" /> AROUND // EDITION 01
           </p>
-          <p className="technical-label" data-unbox-step-label>{current.index} / 03 — {current.label}</p>
+          <p className="technical-label text-graphite" data-unbox-step-label>{current.index} / 03 — {current.label}</p>
         </div>
 
         <div className="relative flex min-h-0 flex-1 flex-col md:grid md:grid-cols-[minmax(0,0.88fr)_minmax(0,1.6fr)_minmax(0,0.88fr)]">
           {/* Left editorial column (desktop) */}
           <div className="relative z-40 hidden flex-col justify-between border-r border-ink/10 bg-paper p-6 md:order-1 md:flex md:p-10">
-            <div className="flex items-center justify-between">
-              <p className="technical-label">SEQUENCE // {current.index}</p>
-              <p className="font-mono text-[10px] text-graphite">1.32 × 1.86 IN</p>
-            </div>
+            <p className="technical-label text-graphite">SEQUENCE // {current.index}</p>
             <div key={current.index} className="unbox-copy py-8">
-              <p className="font-mono text-xs text-signal">STEP {current.index}</p>
+              <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-graphite">STEP {current.index}</p>
               <h2 className="mt-4 font-display text-4xl font-bold leading-[0.95] tracking-[-0.04em] lg:text-5xl">
                 {current.title}
               </h2>
               <p className="mt-6 max-w-sm text-sm leading-6 text-graphite">{current.body}</p>
-              <p className="mt-8 inline-block border border-ink/15 px-3 py-2 font-mono text-[10px] tracking-[0.12em]">{current.metric}</p>
+              <p className="mt-8 font-mono text-[10px] uppercase tracking-[0.12em] text-ink">{current.metric}</p>
             </div>
-            <p className="technical-label text-graphite">SCROLL TO ADVANCE SEQUENCE ↓</p>
+            <p className="technical-label text-graphite">SCROLL ↓</p>
           </div>
 
           {/* Single 3D deck stage */}
           <div className="relative order-1 min-h-0 flex-1 overflow-hidden md:order-2 md:flex-none">
-            <div
-              className="pointer-events-none absolute inset-0"
-              style={{
-                backgroundImage:
-                  "linear-gradient(rgba(23,23,23,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(23,23,23,.05) 1px, transparent 1px)",
-                backgroundSize: "48px 48px",
-              }}
-            />
-            <div className="pointer-events-none absolute left-1/2 top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 border border-ink/20" />
             <div data-deck-anchor="unbox" className="pointer-events-none absolute inset-4 md:inset-8" />
           </div>
 
@@ -129,7 +117,7 @@ export default function UnboxSection() {
 
           {/* Right technical column (desktop) */}
           <div className="relative z-40 hidden flex-col justify-between border-l border-ink/10 bg-paper p-6 md:order-3 md:flex md:p-10">
-            <p className="technical-label">SPECIMEN // ARO-001</p>
+            <p className="technical-label text-graphite">SPECIFICATION</p>
             <dl className="space-y-6 font-mono text-xs">
               <div className="border-b border-ink/10 pb-4">
                 <dt className="text-[10px] text-graphite">DECK COUNT</dt>
@@ -144,12 +132,12 @@ export default function UnboxSection() {
                 <dd className="mt-2 font-display text-xl font-bold">TRADITIONAL</dd>
               </div>
             </dl>
-            <p className="font-mono text-[10px] leading-4 text-graphite">EACH FACE AND BACK RENDERED SEPARATELY ON 52 INDIVIDUAL CARDS.</p>
+            <p className="technical-label text-graphite">1.32 × 1.86 IN</p>
           </div>
         </div>
 
         <div className="relative z-40 border-t border-ink/10 bg-paper">
-          <div className="h-[2px] w-full origin-left bg-signal" ref={progressRef} style={{ transform: "scaleX(0)" }} />
+          <div className="h-[2px] w-full origin-left bg-ink" ref={progressRef} style={{ transform: "scaleX(0)" }} />
           <div className="grid grid-cols-3">
             {STEPS.map((s, i) => (
               <div

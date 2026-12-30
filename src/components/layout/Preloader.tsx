@@ -60,7 +60,7 @@ export default function Preloader({ children }: { children: React.ReactNode }) {
           <div ref={rightRef} className="preloader-panel-right absolute inset-y-0 right-0 w-1/2 bg-carbon" />
           <div className="relative z-10 m-auto text-center">
             <p ref={countRef} className="font-mono text-6xl font-light md:text-8xl">000</p>
-            <p className="mt-4 font-mono text-[9px] uppercase tracking-[0.18em] text-white/50">LAT 45.4642° N // LON 9.1900° E</p>
+            <p className="mt-4 font-mono text-[9px] uppercase tracking-[0.18em] text-white/50">AROUND // EDITION 01</p>
           </div>
         </div>
       )}

@@ -1,31 +1,17 @@
-"use client";
-
 import Link from "next/link";
 
 export default function Footer() {
   return (
-    <footer className="bg-carbon text-paper">
-      <div className="grid border-b border-white/15 md:grid-cols-[1.4fr_1fr]">
-        <div className="p-6 md:p-12">
-          <p className="technical-label text-white/50">DROP TRANSMISSION</p>
-          <h2 className="mt-5 max-w-xl font-display text-4xl font-bold uppercase leading-[0.95] md:text-6xl">Join the next release.</h2>
-        </div>
-        <div className="flex items-end border-t border-white/15 p-6 md:border-l md:border-t-0 md:p-12">
-          <div>
-            <p className="technical-label text-white/50">NEWSLETTER // COMING SOON</p>
-            <p className="mt-4 max-w-md text-sm leading-6 text-white/70">Sign-ups will open when the mailing-list service is connected.</p>
-          </div>
-        </div>
-      </div>
-      <div className="grid gap-8 p-6 md:grid-cols-3 md:p-12">
+    <footer className="border-t border-ink/10 bg-paper">
+      <div className="grid gap-10 p-6 md:grid-cols-3 md:p-10">
         <div>
-          <p className="font-display text-2xl font-bold">AROUND</p>
-          <p className="mt-3 font-mono text-xs text-white/50">45.4642° N<br />9.1900° E — MILAN, IT</p>
+          <p className="font-display text-3xl font-extrabold uppercase leading-none tracking-[-0.065em]">AROUND</p>
+          <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.12em] text-graphite">45.4642° N // 9.1900° E — MILAN</p>
         </div>
-        <div className="flex gap-8 font-mono text-xs uppercase">
+        <nav aria-label="Footer navigation" className="flex gap-8 font-mono text-[10px] uppercase tracking-[0.12em]">
           <Link href="/shop">Shop</Link><Link href="/moves">Moves</Link><Link href="/archive">Archive</Link>
-        </div>
-        <p className="md:text-right font-mono text-xs text-white/50">© 2026 AROUND<br />ALL RIGHTS RESERVED</p>
+        </nav>
+        <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-graphite md:text-right">© 2026 AROUND<br />ALL RIGHTS RESERVED</p>
       </div>
     </footer>
   );
