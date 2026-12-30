@@ -52,7 +52,7 @@ export default function HeroSection() {
             <button type="button" onClick={() => addItem(products[0])} className="magnetic-button flex h-14 items-center gap-8 bg-signal px-5 text-xs font-bold uppercase text-white">
               Acquire Edition 01 — {formatPrice(products[0].price, currency)} <ArrowRight size={17} strokeWidth={1.5} />
             </button>
-            <a href="#craft" className="flex h-14 items-center gap-8 border border-ink/20 px-5 text-xs font-bold uppercase">
+            <a href="#spec-sheet" className="flex h-14 items-center gap-8 border border-ink/20 px-5 text-xs font-bold uppercase">
               Explore spec sheet <ArrowDownRight size={17} strokeWidth={1.5} />
             </a>
           </div>

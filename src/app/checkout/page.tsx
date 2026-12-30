@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import CheckoutConfirmation from "@/components/shop/CheckoutConfirmation";
 
 export const metadata: Metadata = {
-  title: "Checkout // AROUND OBJECTS",
+  title: "Checkout // AROUND",
   description: "AROUND Objects simulated checkout confirmation.",
 };
 

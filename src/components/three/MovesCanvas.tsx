@@ -78,14 +78,14 @@ function AnimatedCards({ moveIndex, playing, resetKey }: { moveIndex: number; pl
 export default function MovesCanvas({ moveIndex, playing, resetKey }: { moveIndex: number; playing: boolean; resetKey: number }) {
   return (
     <Canvas camera={{ position: [0, 0, 6], fov: 40 }} dpr={[1, 1.5]} gl={{ antialias: true }}>
-      <color attach="background" args={["#111111"]} />
+      <color attach="background" args={["#080808"]} />
       <ambientLight intensity={1.6} />
       <directionalLight position={[3, 5, 6]} intensity={3.5} />
-      <pointLight position={[-3, 1, 2]} intensity={18} color="#ff3b00" />
-      <pointLight position={[3, -2, -2]} intensity={12} color="#00e5ff" />
+      <pointLight position={[-3, 1, 2]} intensity={18} color="#a6a6a6" />
+      <pointLight position={[3, -2, -2]} intensity={12} color="#484848" />
       <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -1.8]}>
         <torusGeometry args={[2.15, 0.006, 8, 120]} />
-        <meshBasicMaterial color="#f4f3ef" transparent opacity={0.16} />
+        <meshBasicMaterial color="#f5f5f3" transparent opacity={0.16} />
       </mesh>
       <AnimatedCards moveIndex={moveIndex} playing={playing} resetKey={resetKey} />
       <OrbitControls enablePan={false} enableZoom={false} minDistance={6} maxDistance={6} />

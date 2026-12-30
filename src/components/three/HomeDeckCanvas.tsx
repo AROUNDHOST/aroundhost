@@ -153,8 +153,8 @@ function JourneyRig({ tier }: { tier: QualityTier }) {
   const sceneAssets = useMemo(() => {
     const poly = { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 };
     const bodyMat = tier === "high"
-      ? new THREE.MeshStandardMaterial({ color: "#efece4", roughness: 0.5, metalness: 0.02, depthFunc: THREE.LessEqualDepth, ...poly })
-      : new THREE.MeshLambertMaterial({ color: "#efece4", depthFunc: THREE.LessEqualDepth, ...poly });
+      ? new THREE.MeshStandardMaterial({ color: "#f5f5f3", roughness: 0.5, metalness: 0.02, depthFunc: THREE.LessEqualDepth, ...poly })
+      : new THREE.MeshLambertMaterial({ color: "#f5f5f3", depthFunc: THREE.LessEqualDepth, ...poly });
     const depthPreMat = new THREE.MeshBasicMaterial({
       colorWrite: false,
       depthWrite: true,
@@ -169,11 +169,11 @@ function JourneyRig({ tier }: { tier: QualityTier }) {
       : new THREE.MeshLambertMaterial({ map: textures.back, depthFunc: THREE.LessEqualDepth });
 
     const tuckEdge = tier === "high"
-      ? new THREE.MeshStandardMaterial({ color: "#eae8e1", roughness: 0.45, metalness: 0.02 })
-      : new THREE.MeshLambertMaterial({ color: "#eae8e1" });
+      ? new THREE.MeshStandardMaterial({ color: "#e8e8e6", roughness: 0.45, metalness: 0.02 })
+      : new THREE.MeshLambertMaterial({ color: "#e8e8e6" });
     const tuckInner = tier === "high"
-      ? new THREE.MeshStandardMaterial({ color: "#d8d6ce", roughness: 0.68 })
-      : new THREE.MeshLambertMaterial({ color: "#d8d6ce" });
+      ? new THREE.MeshStandardMaterial({ color: "#d0d0ce", roughness: 0.68 })
+      : new THREE.MeshLambertMaterial({ color: "#d0d0ce" });
     const tuckFront = tier === "high"
       ? new THREE.MeshStandardMaterial({ map: textures.tuck, roughness: 0.34, metalness: 0.04, envMapIntensity: 0.9 })
       : new THREE.MeshLambertMaterial({ map: textures.tuck });
@@ -520,9 +520,9 @@ export default function HomeDeckCanvas() {
       {tier === "lite" && <directionalLight position={[-5, -2, 5]} intensity={0.55} />}
       {tier === "high" && (
         <Environment resolution={64} frames={1}>
-          <Lightformer intensity={2.2} color="#ffffff" position={[0, 5, 4]} scale={[10, 3, 1]} />
-          <Lightformer intensity={1.4} color="#00e5ff" position={[-5, 0, 3]} rotation={[0, Math.PI / 2, 0]} scale={[8, 3, 1]} />
-          <Lightformer intensity={1.5} color="#ff3b00" position={[5, -2, 2]} rotation={[0, -Math.PI / 2, 0]} scale={[6, 2, 1]} />
+          <Lightformer intensity={2.2} color="#f5f5f3" position={[0, 5, 4]} scale={[10, 3, 1]} />
+          <Lightformer intensity={1.4} color="#a6a6a6" position={[-5, 0, 3]} rotation={[0, Math.PI / 2, 0]} scale={[8, 3, 1]} />
+          <Lightformer intensity={1.5} color="#484848" position={[5, -2, 2]} rotation={[0, -Math.PI / 2, 0]} scale={[6, 2, 1]} />
         </Environment>
       )}
       <JourneyRig tier={tier} />

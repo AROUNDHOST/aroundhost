@@ -8,7 +8,7 @@ import SmoothScroll from "@/components/layout/SmoothScroll";
 import ChunkErrorRecovery from "@/components/layout/ChunkErrorRecovery";
 
 export const metadata: Metadata = {
-  title: "AROUND // OBJECTS",
+  title: "AROUND",
   description: "Engineered playing cards for cardistry.",
 };
 

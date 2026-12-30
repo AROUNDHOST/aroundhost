@@ -16,7 +16,7 @@ export const products: Product[] = [
 ];
 
 export const archive = [
-  { name: "PROTOTYPE 00", year: "2022", run: "100 COPIES", color: "#8A8174" },
-  { name: "MONOGRAPH V1", year: "2023", run: "750 COPIES", color: "#E9E4DA" },
-  { name: "COBALT TEST PRINT", year: "2024", run: "300 COPIES", color: "#254D73" },
+  { name: "PROTOTYPE 00", year: "2022", run: "100 COPIES", color: "#484848" },
+  { name: "MONOGRAPH V1", year: "2023", run: "750 COPIES", color: "#A6A6A6" },
+  { name: "COBALT TEST PRINT", year: "2024", run: "300 COPIES", color: "#E8E8E6" },
 ];

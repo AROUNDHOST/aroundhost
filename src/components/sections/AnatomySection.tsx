@@ -62,12 +62,12 @@ export default function AnatomySection() {
   }, []);
 
   return (
-    <section ref={section} id="craft" data-active-layer={active} className="relative grid bg-carbon text-paper md:min-h-screen md:grid-cols-2">
+    <section ref={section} id="spec-sheet" data-active-layer={active} className="relative grid bg-carbon text-paper md:min-h-screen md:grid-cols-2">
       <div className="relative flex items-center justify-center overflow-hidden border-b border-white/10 p-6 md:border-b-0 md:border-r md:p-10">
         <div data-deck-anchor="anatomy" className="relative flex h-[340px] w-[280px] items-center justify-center sm:h-[420px] sm:w-[300px] md:h-[460px] md:w-[380px]">
           <div className="anatomy-2d-fallback relative h-full w-full">
             {layers.map((layer, index) => (
-              <div key={layer[0]} className="absolute left-1/2 top-1/2 h-[240px] w-[170px] border border-white/45 transition-all duration-700 sm:h-[280px] sm:w-[200px]" style={{ transform: `translate(-50%, calc(-50% + ${(index - active) * 26}px)) rotate(${-20 + index * 13 + active * 2}deg)`, background: index === 0 ? "#F4F3EF" : index === 1 ? "#FF3B00" : index === 2 ? "#EAE8E1" : "#111111", zIndex: 4 - index, opacity: index <= active ? 1 : 0.25 }} />
+              <div key={layer[0]} className="absolute left-1/2 top-1/2 h-[240px] w-[170px] border border-white/45 transition-all duration-700 sm:h-[280px] sm:w-[200px]" style={{ transform: `translate(-50%, calc(-50% + ${(index - active) * 26}px)) rotate(${-20 + index * 13 + active * 2}deg)`, background: index === 0 ? "#F5F5F3" : index === 1 ? "#A6A6A6" : index === 2 ? "#E8E8E6" : "#171717", zIndex: 4 - index, opacity: index <= active ? 1 : 0.25 }} />
             ))}
           </div>
         </div>
@@ -76,7 +76,7 @@ export default function AnatomySection() {
         <p className="technical-label text-white/40">ANATOMY // 01—04</p>
         {layers.map((layer, index) => (
           <button type="button" key={layer[0]} onClick={() => { setActive(index); deckJourney.anatomyActive = index; deckJourney.invalidate?.(); }} className={`grid grid-cols-[44px_1fr] border-b border-white/10 py-5 text-left transition-opacity ${index === active ? "opacity-100" : "opacity-35"}`}>
-            <span className="font-mono text-xs text-signal">{layer[0]}</span>
+            <span className="font-mono text-xs text-silver">{layer[0]}</span>
             <span>
               <strong className="block font-display text-xl md:text-2xl">{layer[1]}</strong>
               <span className="mt-2 block font-mono text-[9px] tracking-[0.12em] text-white/50">{layer[2]} // {layer[3]}</span>
