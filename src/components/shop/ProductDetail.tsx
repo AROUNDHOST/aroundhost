@@ -1,77 +1,77 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
+import { useState } from "react";
 import { ArrowRight } from "lucide-react";
-import type { Product } from "@/data/products";
-import ProductVisual, { type ProductVisualVariant } from "@/components/shop/ProductVisual";
+import { EDITION_SPECS, SHIPPING_COST, SHIPPING_THRESHOLD, products, type Product } from "@/data/products";
+import { useCartStore } from "@/store/useCartStore";
+import { assetUrl, formatPrice } from "@/lib/utils";
 import ProductActions from "@/components/shop/ProductActions";
-import ProductMotionStudy from "@/components/shop/ProductMotionStudy";
-import { formatPrice } from "@/lib/utils";
-import { FREE_SHIPPING_THRESHOLD, useCartStore } from "@/store/useCartStore";
-
-const GALLERY: Record<string, { variant: ProductVisualVariant; label: string }[]> = {
-  "edition-01": [
-    { variant: "single", label: "Tuck front" },
-    { variant: "back", label: "Tuck back" },
-    { variant: "fan", label: "128° fan" },
-  ],
-  "half-brick": [
-    { variant: "half", label: "Six decks" },
-    { variant: "single", label: "Single deck" },
-    { variant: "back", label: "Tuck back" },
-  ],
-  "full-brick": [
-    { variant: "full", label: "Twelve decks" },
-    { variant: "half", label: "Half brick" },
-    { variant: "single", label: "Single deck" },
-  ],
-  "uncut-sheet": [
-    { variant: "back", label: "Sheet study" },
-    { variant: "single", label: "Tuck front" },
-    { variant: "fan", label: "128° fan" },
-  ],
-};
-
-const SPECS = [
-  ["Stock", "Crushed bee stock, triple-layered, 0.28 mm"],
-  ["Finish", "Linen air-cushion embossing"],
-  ["Ink", "Vegetable-based, high contrast / low migration"],
-  ["Cut", "Diamond-blade, traditional"],
-  ["Deck", "52 cards + 2 jokers"],
-  ["Run", "2,500 numbered decks — Edition 01"],
-];
+import ProductCard from "@/components/shop/ProductCard";
 
 export default function ProductDetail({ product }: { product: Product }) {
-  const views = GALLERY[product.slug] ?? [
-    { variant: product.visual, label: "Product" },
-    { variant: "single" as ProductVisualVariant, label: "Single deck" },
-    { variant: "back" as ProductVisualVariant, label: "Tuck back" },
-  ];
   const [active, setActive] = useState(0);
-  const { currency } = useCartStore();
+  const currency = useCartStore((state) => state.currency);
+
+  const views = product.gallery;
+  const current = views[Math.min(active, views.length - 1)];
+  const videoSrc = product.videoSrc ?? "/videos/edition-01-fan.mp4";
+  const videoPoster = product.videoPoster ?? "/images/products/edition-01-motion-poster.jpg";
+  const related = products.filter((item) => item.id !== product.id);
 
   return (
-    <section className="pt-[72px]">
-      <div className="mx-auto max-w-[1280px] border-b border-stone px-6 md:px-10">
-        <div className="grid gap-10 py-10 md:grid-cols-2 md:gap-14 md:py-16">
-          <div className="space-y-4">
-            <div className="overflow-hidden rounded-[24px] border border-stone">
-              <ProductVisual variant={views[active].variant} className="aspect-[4/5] w-full" />
+    <section className="bg-paper pt-[72px]">
+      <div className="mx-auto max-w-[1440px] px-6 md:px-10">
+        <nav aria-label="Breadcrumb" className="pt-6 font-mono text-[12px] uppercase tracking-[0.06em] text-graphite">
+          <Link href="/" className="hover:text-ink">Home</Link>
+          <span className="mx-2">/</span>
+          <Link href="/shop" className="hover:text-ink">Shop</Link>
+          <span className="mx-2">/</span>
+          <span className="text-ink">{product.name}</span>
+        </nav>
+
+        <div className="grid gap-10 py-8 md:grid-cols-2 md:gap-14 md:py-12">
+          {/* Gallery */}
+          <div>
+            <div className="overflow-hidden rounded-[20px] border border-stone bg-concrete">
+              {current.type === "video" ? (
+                <video
+                  controls
+                  playsInline
+                  muted
+                  loop
+                  preload="metadata"
+                  poster={assetUrl(current.poster ?? videoPoster)}
+                  src={assetUrl(current.src)}
+                  className="aspect-square w-full bg-concrete object-cover"
+                />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={assetUrl(current.src)}
+                  alt={current.alt}
+                  className="aspect-square w-full object-cover"
+                />
+              )}
             </div>
-            <div className="grid grid-cols-3 gap-3" role="group" aria-label="Product gallery">
+            <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-5" role="group" aria-label="Product gallery views">
               {views.map((view, index) => (
                 <button
                   key={view.label}
                   type="button"
                   onClick={() => setActive(index)}
                   aria-pressed={active === index}
-                  className={`overflow-hidden rounded-[12px] border transition-colors ${
-                    active === index ? "border-ink" : "border-stone hover:border-graphite"
+                  className={`overflow-hidden rounded-xl border bg-paper transition-colors ${
+                    active === index ? "border-ink ring-1 ring-ink" : "border-stone hover:border-graphite"
                   }`}
                 >
-                  <ProductVisual variant={view.variant} className="aspect-[4/3] w-full" />
-                  <span className="block border-t border-stone bg-paper py-2 font-mono text-[12px] uppercase tracking-[0.06em] text-graphite">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={assetUrl(view.type === "video" ? (view.poster ?? videoPoster) : view.src)}
+                    alt=""
+                    className="aspect-square w-full object-cover"
+                  />
+                  <span className="block border-t border-stone py-1.5 font-mono text-[12px] uppercase tracking-[0.04em] text-ink">
                     {view.label}
                   </span>
                 </button>
@@ -79,41 +79,72 @@ export default function ProductDetail({ product }: { product: Product }) {
             </div>
           </div>
 
+          {/* Info */}
           <div className="flex flex-col">
-            <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-graphite">
-              AROUND // {product.edition}
-            </p>
-            <h1 className="mt-4 font-display text-5xl font-extrabold uppercase leading-[0.92] tracking-[-0.05em] md:text-6xl">
+            <p className="mono-label text-graphite">AROUND // {product.edition}</p>
+            <h1 className="mt-4 font-display text-[40px] font-extrabold uppercase leading-[0.95] tracking-[-0.045em] text-ink md:text-[58px]">
               {product.name}
             </h1>
-            <p className="mt-6 max-w-md font-editorial text-[20px] leading-[1.4] text-graphite">
-              Engineered for clean fans, packet cuts &amp; isolations. Crushed premium stock cut to hold an even 128° arc.
-            </p>
+            <p className="mt-6 font-serif text-[17px] leading-[1.55] text-ink">{product.description}</p>
+
             <div className="mt-8 border-y border-stone py-6">
               <ProductActions product={product} />
+              {product.includes && (
+                <p className="mt-4 font-mono text-[12px] uppercase tracking-[0.06em] text-graphite">{product.includes}</p>
+              )}
             </div>
-            {product.save && (
-              <p className="mt-4 font-mono text-[12px] uppercase tracking-[0.06em] text-ink">{product.save}</p>
-            )}
-            {product.includes && (
-              <p className="mt-2 font-mono text-[12px] uppercase tracking-[0.06em] text-graphite">{product.includes}</p>
-            )}
-            <div className="mt-10">
-              <ProductMotionStudy />
-            </div>
+
+            <ul className="mt-6 grid gap-2 font-mono text-[12px] uppercase tracking-[0.05em] text-graphite">
+              <li>— Numbered custom seal // 0001–2500</li>
+              <li>
+                — Free shipping over {formatPrice(SHIPPING_THRESHOLD[currency], currency)} ({currency})
+              </li>
+              <li>— 14-day returns on intact sealed decks</li>
+            </ul>
           </div>
         </div>
-      </div>
 
-      <div className="mx-auto max-w-[1280px] px-6 py-14 md:px-10 md:py-20">
-        <div className="grid gap-12 md:grid-cols-2">
+        {/* Motion video */}
+        <div className="grid gap-8 border-t border-stone py-12 lg:grid-cols-[1.3fr_1fr] lg:items-center">
+          <div className="overflow-hidden rounded-[20px] border border-stone bg-concrete">
+            <video
+              controls
+              playsInline
+              loop
+              muted
+              preload="metadata"
+              poster={assetUrl(videoPoster)}
+              src={assetUrl(videoSrc)}
+              aria-label="AROUND Edition 01 motion study — deck draw and 128 degree fan"
+              className="aspect-video w-full bg-concrete object-cover"
+            />
+          </div>
           <div>
-            <h2 className="font-display text-3xl font-extrabold uppercase tracking-[-0.04em]">Specifications</h2>
+            <p className="mono-label text-graphite">Motion study // 00:06 loop</p>
+            <h2 className="mt-3 font-display text-[32px] font-extrabold uppercase leading-[1] tracking-[-0.04em] text-ink md:text-[42px]">
+              See how it moves.
+            </h2>
+            <p className="mt-4 font-serif text-[16px] leading-[1.55] text-ink">
+              Fifty-two cards drawn from a sealed tuck and opened into one continuous 128° arc. Engineered for packet cuts, fans and isolations from the very first deal.
+            </p>
+            <Link
+              href="/moves"
+              className="editorial-link mt-6 inline-flex items-center gap-2 font-ui text-[12px] font-semibold uppercase tracking-[0.06em] text-ink"
+            >
+              Explore the moves library <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+
+        {/* Specs, contents, shipping, returns */}
+        <div className="grid gap-12 border-t border-stone py-14 md:grid-cols-2">
+          <div>
+            <h2 className="font-display text-[28px] font-extrabold uppercase tracking-[-0.03em] text-ink">Specifications</h2>
             <dl className="mt-6">
-              {SPECS.map(([key, value]) => (
-                <div key={key} className="grid grid-cols-[140px_1fr] gap-4 border-t border-stone py-4">
+              {EDITION_SPECS.map(([key, value]) => (
+                <div key={key} className="grid grid-cols-[110px_1fr] gap-4 border-t border-stone py-4 sm:grid-cols-[140px_1fr]">
                   <dt className="font-mono text-[12px] uppercase tracking-[0.06em] text-graphite">{key}</dt>
-                  <dd className="font-editorial text-[16px] leading-[1.4] text-ink">{value}</dd>
+                  <dd className="font-serif text-[16px] leading-[1.45] text-ink">{value}</dd>
                 </div>
               ))}
             </dl>
@@ -121,33 +152,35 @@ export default function ProductDetail({ product }: { product: Product }) {
 
           <div className="space-y-10">
             <div>
-              <h2 className="font-display text-3xl font-extrabold uppercase tracking-[-0.04em]">Contents</h2>
-              <p className="mt-4 font-editorial text-[18px] leading-[1.45] text-graphite">
-                {product.decks === 1
-                  ? "One tuck box containing 54 cards — 52 faces, 2 jokers — with a numbered custom seal."
-                  : product.decks === 6
-                    ? "Six individually sealed decks of AROUND Edition 01, plus the custom sticker pack."
-                    : product.decks === 12
-                      ? "Twelve individually sealed decks of AROUND Edition 01, packaged in the collector brick box."
-                      : "One archival uncut press sheet from the Edition 01 print run, signed and numbered."}
+              <h2 className="font-display text-[28px] font-extrabold uppercase tracking-[-0.03em] text-ink">Contents</h2>
+              <p className="mt-3 font-serif text-[16px] leading-[1.55] text-ink">{product.contents}</p>
+            </div>
+            <div>
+              <h2 className="font-display text-[28px] font-extrabold uppercase tracking-[-0.03em] text-ink">Shipping</h2>
+              <p className="mt-3 font-serif text-[16px] leading-[1.55] text-ink">
+                Dispatched from Milano within two working days. Standard shipping is{" "}
+                {formatPrice(SHIPPING_COST[currency].standard, currency)} and express shipping is{" "}
+                {formatPrice(SHIPPING_COST[currency].express, currency)}; shipping is complimentary on orders over{" "}
+                {formatPrice(SHIPPING_THRESHOLD[currency], currency)}. Duties, where applicable, are calculated at destination.
               </p>
             </div>
             <div>
-              <h2 className="font-display text-3xl font-extrabold uppercase tracking-[-0.04em]">Shipping</h2>
-              <p className="mt-4 font-editorial text-[18px] leading-[1.45] text-graphite">
-                Dispatched from Milan within two working days. Free express shipping on orders over {formatPrice(FREE_SHIPPING_THRESHOLD, currency)} — worldwide. Duties are calculated at destination.
+              <h2 className="font-display text-[28px] font-extrabold uppercase tracking-[-0.03em] text-ink">Returns</h2>
+              <p className="mt-3 font-serif text-[16px] leading-[1.55] text-ink">
+                Unused decks in their original tuck with an intact custom seal can be returned within 14 days of delivery. Read the full{" "}
+                <Link href="/legal#resi" className="editorial-link text-ink">returns and withdrawal policy</Link>.
               </p>
             </div>
-            <div>
-              <h2 className="font-display text-3xl font-extrabold uppercase tracking-[-0.04em]">Returns</h2>
-              <p className="mt-4 font-editorial text-[18px] leading-[1.45] text-graphite">
-                Return unused decks with an intact tuck seal within 14 days of delivery. Full terms and withdrawal instructions are in the{" "}
-                <Link href="/legal#returns" className="editorial-link text-ink">returns and withdrawal policy</Link>.
-              </p>
-            </div>
-            <Link href="/shop" className="editorial-link inline-flex items-center gap-2 pt-2 font-ui text-[12px] font-medium uppercase tracking-[0.06em]">
-              Back to shop <ArrowRight size={15} strokeWidth={1.5} />
-            </Link>
+          </div>
+        </div>
+
+        {/* Related */}
+        <div className="border-t border-stone py-12">
+          <h2 className="section-title text-[28px] md:text-[40px]">Also available</h2>
+          <div className="mt-8 grid gap-6 md:grid-cols-2">
+            {related.map((item) => (
+              <ProductCard key={item.id} product={item} />
+            ))}
           </div>
         </div>
       </div>

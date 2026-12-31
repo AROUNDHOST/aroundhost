@@ -1,137 +1,219 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { deckJourney } from "@/lib/deckJourneyState";
-import MacroFieldCanvas from "@/components/effects/MacroFieldCanvas";
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { usePrefersReducedMotion, useWebGLSupport } from "@/lib/useMedia";
+import { assetUrl } from "@/lib/utils";
 
-// GSAP pin wraps the section in a pin-spacer, so its cleanup must run before
-// React unmounts the DOM nodes (otherwise removeChild throws NotFoundError).
-const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+const SpecDetailCanvas = dynamic(() => import("@/components/three/SpecDetailCanvas"), {
+  ssr: false,
+});
 
-const layers = [
+type SpecItem = {
+  num: string;
+  key: string;
+  title: string;
+  description: string;
+  meta: string;
+  image: string;
+  alt: string;
+};
+
+const SPEC_ITEMS: SpecItem[] = [
   {
-    index: "01",
+    num: "01",
+    key: "ink",
     title: "Vegetable-based ink",
-    detail: "Macro of the print — dense, crisp linework with low migration.",
-    spec: "HI-CONTRAST // DENSITY 14.2%",
+    description:
+      "Soy- and vegetable-based black inks lay down deep, crisp geometry with minimal solvent migration — preserving the stock's surface tension and snap.",
+    meta: "INK // SOY & VEGETABLE-BASED",
+    image: "/images/specs/spec-ink.jpg",
+    alt: "Macro study of vegetable-based black ink film over paper fibers",
   },
   {
-    index: "02",
+    num: "02",
+    key: "linen",
     title: "Linen air-cushion",
-    detail: "Macro of the texture — pressed micro-pockets of air.",
-    spec: "PROPRIETARY EMBOSSING // FRICTION 0.18",
+    description:
+      "Cross-hatched linen embossing presses micro-pockets into the surface. Trapped air separates sliding cards so fans open with zero drag.",
+    meta: "FINISH // LINEN EMBOSS",
+    image: "/images/specs/spec-linen.jpg",
+    alt: "Macro cross-section of linen air-cushion embossing channels",
   },
   {
-    index: "03",
+    num: "03",
+    key: "stock",
     title: "Crushed bee stock",
-    detail: "Cross-section of the thickness — a triple-layered core.",
-    spec: "THICKNESS 0.28MM",
+    description:
+      "Bee-grade playing-card paper crushed to a thinner, denser gauge. Rigid enough for packet cuts and isolations, supple from the first fan.",
+    meta: "STOCK // CRUSHED PREMIUM BEE",
+    image: "/images/specs/spec-stock.jpg",
+    alt: "Cross-section of crushed bee playing card stock layers",
   },
   {
-    index: "04",
+    num: "04",
+    key: "cut",
     title: "Diamond-blade cut",
-    detail: "Macro of the edge and faro — clean light along every border.",
-    spec: "SMOOTH FARO EDGES // SNAP INDEX 92",
+    description:
+      "Diamond-coated blades shear every card square to a uniform edge profile, tuned for clean faros, packet cuts and zero-lip handling.",
+    meta: "CUT // DIAMOND-COATED BLADE",
+    image: "/images/specs/spec-cut.jpg",
+    alt: "Diamond-coated cutting disc and faro-interleaved deck edges",
   },
 ];
 
 export default function AnatomySection() {
-  const section = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
+  const [stageReady, setStageReady] = useState(false);
+  const reducedMotion = usePrefersReducedMotion();
+  const webglSupported = useWebGLSupport();
 
-  useIsomorphicLayoutEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-    const mm = gsap.matchMedia();
+  const rowRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const manualLockUntilRef = useRef(0);
 
-    mm.add("(min-width: 768px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)", () => {
-      deckJourney.anatomyActive = 0;
-      const trigger = ScrollTrigger.create({
-        trigger: section.current,
-        start: "top top",
-        end: "+=180%",
-        pin: true,
-        scrub: true,
-        onUpdate: (self) => {
-          const idx = Math.min(3, Math.floor(self.progress * 4));
-          deckJourney.anatomyP = self.progress;
-          deckJourney.anatomyActive = idx;
-          deckJourney.invalidate?.();
-          setActive(idx);
-        },
-      });
-      return () => {
-        trigger.kill();
-        deckJourney.anatomyP = 0;
-      };
-    });
+  const useLive3d = webglSupported === true && !reducedMotion;
 
-    mm.add("(max-width: 767px), (max-height: 639px), (prefers-reduced-motion: reduce)", () => {
-      deckJourney.anatomyP = 0;
-      const trigger = ScrollTrigger.create({
-        trigger: section.current,
-        start: "top 70%",
-        end: "bottom 35%",
-        scrub: true,
-        onUpdate: (self) => {
-          const idx = Math.min(3, Math.floor(self.progress * 4));
-          deckJourney.anatomyActive = idx;
-          setActive(idx);
-        },
-      });
-      return () => trigger.kill();
-    });
-
-    return () => mm.revert();
+  const handleStageReady = useCallback(() => {
+    setStageReady(true);
   }, []);
 
+  const onSelect = (index: number) => {
+    manualLockUntilRef.current = Date.now() + 1500;
+    setActive(index);
+  };
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (Date.now() < manualLockUntilRef.current) return;
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const idx = Number((entry.target as HTMLElement).dataset.specIndex);
+          if (!Number.isNaN(idx)) setActive(idx);
+        });
+      },
+      {
+        root: null,
+        rootMargin: "-30% 0px -50% 0px",
+        threshold: 0,
+      },
+    );
+
+    rowRefs.current.forEach((el) => {
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  const current = SPEC_ITEMS[active];
+
   return (
-    <section ref={section} id="spec-sheet" data-active-layer={active} className="relative grid bg-carbon text-paper md:min-h-screen md:grid-cols-2">
-      <div className="relative flex items-center justify-center overflow-hidden border-b border-white/15 p-6 md:border-b-0 md:border-r md:p-10">
-        <MacroFieldCanvas variant="anatomy" />
-        <div data-deck-anchor="anatomy" className="relative flex h-[340px] w-[280px] items-center justify-center sm:h-[420px] sm:w-[300px] md:h-[460px] md:w-[380px]">
-          <div className="anatomy-2d-fallback relative h-full w-full">
-            {layers.map((layer, index) => (
-              <div
-                key={layer.index}
-                className="absolute left-1/2 top-1/2 h-[240px] w-[170px] border border-white/45 transition-all duration-700 sm:h-[280px] sm:w-[200px]"
-                style={{
-                  transform: `translate(-50%, calc(-50% + ${(index - active) * 26}px)) rotate(${-20 + index * 13 + active * 2}deg)`,
-                  background: index === 0 ? "#F5F5F3" : index === 1 ? "#A6A6A6" : index === 2 ? "#E8E8E6" : "#171717",
-                  zIndex: 4 - index,
-                  opacity: index <= active ? 1 : 0.3,
-                }}
+    <section id="specs" className="relative z-20 scroll-mt-[72px] bg-carbon text-paper">
+      <div className="mx-auto max-w-[1440px] px-6 py-20 md:px-10 md:py-28">
+        <div className="flex flex-col gap-4 border-b border-white/20 pb-8 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="mono-label text-ash">Technical sheet // Edition 01</p>
+            <h2 className="section-title mt-4 text-paper">SPECIFICATIONS</h2>
+          </div>
+          <p className="max-w-sm font-serif text-[16px] leading-[1.55] text-ash">
+            Four engineering decisions behind how Edition 01 cuts, fans and holds its shape.
+          </p>
+        </div>
+
+        <div className="mt-10 flex flex-col gap-10 lg:grid lg:grid-cols-[1.08fr_1fr] lg:items-start lg:gap-14">
+          {/* 3D / poster stage — left on desktop, below items on mobile */}
+          <div className="order-2 w-full lg:order-1 lg:sticky lg:top-24">
+            <div className="relative aspect-[6/5] w-full overflow-hidden rounded-[20px] border border-white/20 bg-carbon">
+              {useLive3d ? (
+                <div className="absolute inset-0">
+                  <SpecDetailCanvas active={active} onReady={handleStageReady} />
+                </div>
+              ) : null}
+
+              {/* Static poster fallback (and crossfade layer until 3D models are ready) */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                key={current.image}
+                src={assetUrl(current.image)}
+                alt={current.alt}
+                className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
+                  useLive3d && stageReady ? "opacity-0" : "opacity-100"
+                }`}
               />
-            ))}
+
+              <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between px-5 py-4 font-mono text-[12px] uppercase tracking-[0.08em] text-paper md:px-6">
+                <span className="rounded-full bg-carbon/85 px-3 py-1">FIG. {current.num} // MACRO</span>
+                <span className="rounded-full bg-carbon/85 px-3 py-1">{useLive3d ? "3D LIVE" : "STUDY"}</span>
+              </div>
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between px-5 py-4 font-mono text-[12px] uppercase tracking-[0.06em] text-paper md:px-6">
+                <span className="rounded-full bg-carbon/85 px-3 py-1">{current.meta}</span>
+              </div>
+            </div>
+
+            <div className="mt-4 flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.06em] text-ash">
+              <span>Click an item or scroll to inspect</span>
+              <span>
+                {current.num} / 0{SPEC_ITEMS.length}
+              </span>
+            </div>
+          </div>
+
+          {/* 4 spec items — above stage on mobile, right column on desktop */}
+          <div className="order-1 flex flex-col gap-3 lg:order-2">
+            {SPEC_ITEMS.map((item, i) => {
+              const isActive = active === i;
+              return (
+                <div
+                  key={item.key}
+                  data-spec-index={i}
+                  ref={(el) => {
+                    rowRefs.current[i] = el;
+                  }}
+                  className={`rounded-[20px] border transition-colors duration-300 ${
+                    isActive ? "border-paper bg-[#161615]" : "border-white/20 bg-transparent"
+                  }`}
+                >
+                  <button
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => onSelect(i)}
+                    className="flex w-full flex-col items-start gap-3 p-6 text-left md:p-7"
+                  >
+                    <div className="flex w-full items-center justify-between">
+                      <span className={`font-mono text-[12px] tracking-[0.1em] ${isActive ? "text-paper" : "text-ash"}`}>
+                        {item.num}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className={`h-2 w-2 rounded-full ${isActive ? "bg-paper" : "bg-ash"}`}
+                      />
+                    </div>
+                    <h3
+                      className={`font-display text-[24px] font-bold uppercase leading-[1.05] tracking-[-0.03em] md:text-[30px] ${
+                        isActive ? "text-paper" : "text-ash"
+                      }`}
+                    >
+                      {item.title}
+                    </h3>
+                    <p
+                      className={`max-w-lg font-serif text-[15px] leading-[1.55] md:text-[16px] ${
+                        isActive ? "text-paper" : "text-ash"
+                      }`}
+                    >
+                      {item.description}
+                    </p>
+                    <span className="font-mono text-[12px] uppercase tracking-[0.06em] text-ash">
+                      {item.meta}
+                    </span>
+                  </button>
+                </div>
+              );
+            })}
           </div>
         </div>
-      </div>
-      <div className="relative z-40 flex flex-col justify-center bg-carbon p-6 md:p-12">
-        <div className="mb-4">
-          <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-silver">Specifications // Edition 01</p>
-          <h2 className="mt-3 font-display text-3xl font-extrabold uppercase leading-[0.95] tracking-[-0.045em] md:text-5xl">
-            Built to move.
-          </h2>
-        </div>
-        {layers.map((layer, index) => (
-          <button
-            type="button"
-            key={layer.index}
-            onClick={() => { setActive(index); deckJourney.anatomyActive = index; deckJourney.invalidate?.(); }}
-            aria-pressed={active === index}
-            className={`grid grid-cols-[44px_1fr] border-t border-white/15 py-5 text-left transition-opacity ${
-              index === active ? "opacity-100" : "opacity-70 hover:opacity-100"
-            }`}
-          >
-            <span className="font-mono text-[12px] text-silver">{layer.index}</span>
-            <span>
-              <strong className="block font-display text-xl font-extrabold uppercase md:text-2xl">{layer.title}</strong>
-              <span className="mt-2 block font-editorial text-[14px] leading-[1.4] text-silver">{layer.detail}</span>
-              <span className="mt-2 block font-mono text-[12px] tracking-[0.08em] text-silver">{layer.spec}</span>
-            </span>
-          </button>
-        ))}
       </div>
     </section>
   );

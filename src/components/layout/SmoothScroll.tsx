@@ -20,6 +20,10 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     gsap.ticker.add(update);
     gsap.ticker.lagSmoothing(0);
 
+    document.fonts?.ready.then(() => {
+      ScrollTrigger.refresh();
+    });
+
     return () => {
       gsap.ticker.remove(update);
       lenis.destroy();

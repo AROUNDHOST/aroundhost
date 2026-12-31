@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import CheckoutConfirmation from "@/components/shop/CheckoutConfirmation";
+import CheckoutForm from "@/components/shop/CheckoutForm";
 
 export const metadata: Metadata = {
-  title: "Checkout // AROUND",
-  description: "AROUND demo order confirmation.",
+  title: "Checkout",
+  description: "Complete your AROUND Edition 01 order. Worldwide shipping from Milano.",
 };
 
 export default function CheckoutPage() {
-  return <CheckoutConfirmation />;
+  return <CheckoutForm />;
 }

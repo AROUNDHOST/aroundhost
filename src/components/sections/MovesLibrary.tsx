@@ -1,101 +1,158 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { Pause, Play, RotateCcw } from "lucide-react";
-import { useState } from "react";
-import { cardistryMoves } from "@/data/moves";
+import { useRef, useState } from "react";
+import { MOVE_FAMILIES, cardistryMoves, type MoveFamily, type MoveLevel } from "@/data/moves";
+import { assetUrl } from "@/lib/utils";
 
-const MovesCanvas = dynamic(() => import("@/components/three/MovesCanvas"), {
-  ssr: false,
-  loading: () => <div className="h-full min-h-[360px] animate-pulse bg-carbon" />,
-});
-
-const GROUPS = [
-  { label: "Fans & aerials", level: "Foundation → Intermediate", indices: [0, 2] },
-  { label: "Packet cuts", level: "Intermediate", indices: [1] },
-  { label: "Isolations", level: "Advanced", indices: [3] },
-];
+const LEVELS: ("All" | MoveLevel)[] = ["All", "Foundation", "Intermediate", "Advanced"];
 
 export default function MovesLibrary() {
-  const [selected, setSelected] = useState(0);
-  const [playing, setPlaying] = useState(true);
-  const [resetKey, setResetKey] = useState(0);
-  const move = cardistryMoves[selected];
+  const [family, setFamily] = useState<"All" | MoveFamily>("All");
+  const [level, setLevel] = useState<"All" | MoveLevel>("All");
+  const videoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
+
+  const seekTo = (id: string, time: number) => {
+    const video = videoRefs.current[id];
+    if (!video) return;
+    const target = Math.min(Math.max(0, time), Math.max(0, (video.duration || 6) - 0.05));
+    video.currentTime = target;
+    const playPromise = video.play();
+    if (playPromise) playPromise.catch(() => undefined);
+  };
+
+  const familiesToShow = family === "All" ? MOVE_FAMILIES : [family];
 
   return (
-    <section className="pt-[72px]">
-      <header className="mx-auto grid min-h-[300px] max-w-[1280px] border-b border-stone px-6 pb-10 md:grid-cols-[1fr_auto] md:items-end md:px-10">
-        <div className="pt-8 md:pt-0">
-          <h1 className="page-title">Moves<br className="md:hidden" /> in motion.</h1>
-        </div>
-        <p className="max-w-xs font-editorial text-[18px] leading-[1.4] text-graphite md:text-right">
-          Motion tutorials by level. Select a move, drag the scene to orbit.
-        </p>
-      </header>
+    <section className="bg-paper pt-[72px]">
+      <div className="mx-auto max-w-[1440px] px-6 md:px-10">
+        <header className="grid gap-8 border-b border-stone py-12 lg:grid-cols-[1fr_auto] lg:items-end">
+          <div>
+            <p className="mono-label text-graphite">AROUND // Motion tutorials</p>
+            <h1 className="page-title mt-4">Moves in motion.</h1>
+            <p className="mt-6 max-w-xl font-serif text-[17px] leading-[1.5] text-graphite">
+              Video tutorials by level — fans, packet cuts and isolations. Jump to chapters and practise with Edition 01.
+            </p>
+          </div>
 
-      <div className="grid lg:grid-cols-[1.4fr_0.6fr]">
-        <div className="relative min-h-[420px] border-b border-stone bg-carbon lg:min-h-[640px] lg:border-b-0 lg:border-r">
-          <div className="absolute inset-0">
-            <MovesCanvas moveIndex={selected} playing={playing} resetKey={resetKey} />
-          </div>
-          <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 text-paper md:p-8">
-            <div>
-              <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-silver">
-                {move.difficulty} // {move.category} tutorial
-              </p>
-              <h2 className="mt-2 font-display text-3xl font-extrabold uppercase md:text-5xl">{move.name}</h2>
-            </div>
-            <div className="flex shrink-0 gap-2">
-              <button type="button" onClick={() => setPlaying((value) => !value)} className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/40 font-ui text-paper transition-colors hover:bg-paper hover:text-carbon" aria-label={playing ? "Pause animation" : "Play animation"}>
-                {playing ? <Pause size={17} /> : <Play size={17} />}
-              </button>
-              <button type="button" onClick={() => { setResetKey((value) => value + 1); setPlaying(true); }} className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/40 font-ui text-paper transition-colors hover:bg-paper hover:text-carbon" aria-label="Replay animation">
-                <RotateCcw size={17} />
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <aside className="mx-auto w-full max-w-[1280px]">
-          <div className="border-b border-stone p-6 md:p-8">
-            {GROUPS.map((group) => (
-              <div key={group.label} className="mb-6 last:mb-0">
-                <div className="flex items-baseline justify-between gap-3 border-b border-stone pb-2">
-                  <p className="font-display text-sm font-extrabold uppercase tracking-[0.04em]">{group.label}</p>
-                  <p className="font-mono text-[12px] uppercase tracking-[0.06em] text-graphite">{group.level}</p>
-                </div>
-                {group.indices.map((index) => {
-                  const item = cardistryMoves[index];
-                  return (
-                    <button
-                      type="button"
-                      key={item.id}
-                      onClick={() => { setSelected(index); setPlaying(true); setResetKey((value) => value + 1); }}
-                      aria-pressed={selected === index}
-                      className={`grid w-full grid-cols-[36px_1fr] items-center border-t border-stone py-4 text-left transition-opacity ${
-                        selected === index ? "opacity-100" : "opacity-70 hover:opacity-100"
-                      }`}
-                    >
-                      <span className="font-mono text-[12px] text-graphite">0{index + 1}</span>
-                      <span className="font-display text-lg font-extrabold uppercase">{item.name}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            ))}
-          </div>
-          <div className="p-6 md:p-8">
-            <p className="font-editorial text-[18px] leading-[1.4] text-graphite">{move.description}</p>
-            <ol className="mt-6">
-              {move.steps.map((step, index) => (
-                <li key={step} className="grid grid-cols-[32px_1fr] border-t border-stone py-4 font-editorial text-[16px] leading-[1.4]">
-                  <span className="font-mono text-[12px] text-graphite">0{index + 1}</span>
-                  <span>{step}</span>
-                </li>
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by family">
+              {(["All", ...MOVE_FAMILIES] as const).map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  aria-pressed={family === item}
+                  onClick={() => setFamily(item)}
+                  className={`h-10 rounded-full border px-4 font-ui text-[12px] font-semibold uppercase tracking-[0.06em] ${
+                    family === item ? "border-carbon bg-carbon text-paper" : "border-graphite text-ink hover:bg-concrete"
+                  }`}
+                >
+                  {item}
+                </button>
               ))}
-            </ol>
+            </div>
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by level">
+              {LEVELS.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  aria-pressed={level === item}
+                  onClick={() => setLevel(item)}
+                  className={`h-9 rounded-full border px-4 font-mono text-[12px] uppercase tracking-[0.05em] ${
+                    level === item ? "border-ink bg-concrete text-ink" : "border-stone text-graphite hover:text-ink"
+                  }`}
+                >
+                  {item === "All" ? "All levels" : item}
+                </button>
+              ))}
+            </div>
           </div>
-        </aside>
+        </header>
+
+        <div className="py-12">
+          {familiesToShow.map((fam) => {
+            const list = cardistryMoves.filter(
+              (m) => m.family === fam && (level === "All" || m.level === level),
+            );
+            if (list.length === 0) return null;
+
+            return (
+              <section key={fam} aria-labelledby={`family-${fam.replace(/\s+/g, "-")}`} className="mb-16 last:mb-0">
+                <div className="mb-8 flex flex-wrap items-baseline justify-between gap-3 border-b border-stone pb-4">
+                  <h2 id={`family-${fam.replace(/\s+/g, "-")}`} className="section-title text-[28px] md:text-[40px]">
+                    {fam}
+                  </h2>
+                  <p className="mono-label text-graphite">{list.length} {list.length === 1 ? "tutorial" : "tutorials"}</p>
+                </div>
+
+                <div className="grid gap-8 lg:grid-cols-2">
+                  {list.map((move) => (
+                    <article key={move.id} className="card-surface overflow-hidden" id={move.id}>
+                      <div className="relative bg-concrete">
+                        <video
+                          ref={(el) => {
+                            videoRefs.current[move.id] = el;
+                          }}
+                          controls
+                          loop
+                          muted
+                          playsInline
+                          preload="metadata"
+                          poster={assetUrl(move.poster)}
+                          src={assetUrl(move.video)}
+                          aria-label={`${move.name} tutorial video`}
+                          data-move-video={move.id}
+                          className="aspect-video w-full object-cover"
+                        />
+                      </div>
+
+                      <div className="p-6 md:p-8">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <p className="mono-label text-graphite">
+                            {move.family} // Level {move.levelNumber}
+                          </p>
+                          <span className="rounded-full border border-ink px-3 py-1 font-mono text-[12px] uppercase tracking-[0.05em] text-ink">
+                            {move.level}
+                          </span>
+                        </div>
+
+                        <h3 className="mt-4 font-display text-[28px] font-extrabold uppercase leading-[1] tracking-[-0.035em] text-ink md:text-[36px]">
+                          {move.name}
+                        </h3>
+                        <p className="mt-4 font-serif text-[16px] leading-[1.5] text-ink">{move.description}</p>
+
+                        <div className="mt-6">
+                          <p className="mono-label text-graphite">Chapters</p>
+                          <div className="mt-3 flex flex-wrap gap-2">
+                            {move.chapters.map((chapter) => (
+                              <button
+                                key={chapter.label}
+                                type="button"
+                                onClick={() => seekTo(move.id, chapter.time)}
+                                className="group rounded-lg border border-graphite px-3 py-2 font-ui text-[12px] font-medium uppercase tracking-[0.04em] text-ink transition-colors hover:border-carbon hover:bg-carbon hover:text-paper"
+                              >
+                                <span className="mr-2 font-mono text-graphite group-hover:text-ash">{chapter.time.toFixed(1)}s</span>
+                                {chapter.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <ol className="mt-6">
+                          {move.steps.map((step, index) => (
+                            <li key={step} className="grid grid-cols-[32px_1fr] border-t border-stone py-3.5 font-serif text-[15px] leading-[1.45] text-ink">
+                              <span className="font-mono text-[12px] text-graphite">0{index + 1}</span>
+                              <span>{step}</span>
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

@@ -1,167 +1,188 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight } from "lucide-react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { clamp01, smoothstep } from "@/lib/deckJourneyState";
-import { products } from "@/data/products";
+import { EDITION_01, productPrice } from "@/data/products";
 import { useCartStore } from "@/store/useCartStore";
-import { formatPrice } from "@/lib/utils";
+import { assetUrl, formatPrice } from "@/lib/utils";
+import { useDeckJourney } from "@/components/home/deckJourneyContext";
 
-const STEPS = [
-  {
-    index: "01",
-    title: "BREAK THE SEAL.",
-    body: "The tuck flap lifts on its scored hinge. Fifty-four cards wait under compressed paperboard, sealed for a run of 2,500.",
-    metric: "HINGE OPENING // 158°",
-  },
-  {
-    index: "02",
-    title: "DRAW THE DECK.",
-    body: "Crushed premium stock rises out of the tuck box. Traditionally cut edges align into a single coherent block before release.",
-    metric: "STOCK THICKNESS // 0.28MM",
-  },
-  {
-    index: "03",
-    title: "OPEN THE FAN.",
-    body: "Air-cushion embossing traps micro-pockets of air between every card. Fifty-two cards spread into one continuous 128° arc.",
-    metric: "FAN ARC // 128°",
-  },
-];
+const HEADINGS = ["BREAK THE SEAL.", "DRAW THE DECK.", "OPEN THE FAN."] as const;
+
+const POSTERS = [
+  { src: "/images/unbox-poster-seal.jpg", alt: "Sealed AROUND Edition 01 tuck box as top flap begins to open" },
+  { src: "/images/unbox-poster-draw.jpg", alt: "AROUND Edition 01 deck lifting clear out of the open tuck box" },
+  { src: "/images/unbox-poster-fan.jpg", alt: "Fifty-two AROUND cards open into one continuous 128 degree fan" },
+] as const;
+
+const PHASE_STEPS = [
+  { label: "01 Seal", p: 0 },
+  { label: "02 Flap", p: 0.22 },
+  { label: "03 Draw", p: 0.44 },
+  { label: "04 128° fan", p: 0.92 },
+] as const;
+
+function fanAmount(p: number) {
+  const t = Math.min(1, Math.max(0, (p - 0.5) / 0.35));
+  return t * t * (3 - 2 * t);
+}
 
 export default function UnboxSection() {
+  const { subscribe, shared, live3d, pinned, setManualProgress } = useDeckJourney();
+  const currency = useCartStore((state) => state.currency);
+  const addItem = useCartStore((state) => state.addItem);
+
+  const [phase, setPhase] = useState<0 | 1 | 2>(0);
+  const [stepIndex, setStepIndex] = useState(0);
+  const [fanReady, setFanReady] = useState(false);
+
   const sectionRef = useRef<HTMLElement>(null);
-  const stickyRef = useRef<HTMLDivElement>(null);
-  const progressRef = useRef<HTMLDivElement>(null);
-  const fanDesktopRef = useRef<HTMLSpanElement>(null);
-  const fanMobileRef = useRef<HTMLSpanElement>(null);
-  const lastStepRef = useRef(0);
-  const lastCtaRef = useRef(false);
-  const [step, setStep] = useState(0);
-  const [showCta, setShowCta] = useState(false);
-  const { addItem, currency } = useCartStore();
-  const reducedMotion = useReducedMotion();
+  const arcSpanRef = useRef<HTMLSpanElement>(null);
+  const bigDegRef = useRef<HTMLSpanElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-    const update = () => {
-      const el = sectionRef.current;
-      const stickyEl = stickyRef.current;
-      if (!el || !stickyEl) return;
-      const rect = el.getBoundingClientRect();
-      const runway = Math.max(1, el.offsetHeight - stickyEl.offsetHeight);
-      const p = clamp01((72 - rect.top) / runway);
+    const apply = (pRaw: number) => {
+      const p = Math.min(1, Math.max(0, pRaw));
+      const deg = fanAmount(p) * 128;
+      const degRounded = Math.round(deg);
 
-      if (progressRef.current) {
-        progressRef.current.style.transform = `scaleX(${p.toFixed(4)})`;
-      }
-      const degrees = `${Math.round(128 * smoothstep(0.5, 0.85, p))}°`;
-      for (const node of [fanDesktopRef.current, fanMobileRef.current]) {
-        if (node && node.textContent !== degrees) node.textContent = degrees;
-      }
+      if (arcSpanRef.current) arcSpanRef.current.textContent = String(degRounded);
+      if (bigDegRef.current) bigDegRef.current.textContent = `${degRounded}°`;
+      if (barRef.current) barRef.current.style.transform = `scaleX(${(deg / 128).toFixed(4)})`;
+      if (sectionRef.current) sectionRef.current.setAttribute("data-fan-angle", String(degRounded));
 
-      const nextStep = p < 0.3 ? 0 : p < 0.5 ? 1 : 2;
-      if (nextStep !== lastStepRef.current) {
-        lastStepRef.current = nextStep;
-        setStep(nextStep);
-      }
-      const nextCta = p >= 0.85;
-      if (nextCta !== lastCtaRef.current) {
-        lastCtaRef.current = nextCta;
-        setShowCta(nextCta);
-      }
+      const nextPhase: 0 | 1 | 2 = p < 0.3 ? 0 : p < 0.5 ? 1 : 2;
+      const nextStep = p < 0.15 ? 0 : p < 0.3 ? 1 : p < 0.5 ? 2 : 3;
+      const nextFanReady = p >= 0.85;
+
+      setPhase((prev) => (prev === nextPhase ? prev : nextPhase));
+      setStepIndex((prev) => (prev === nextStep ? prev : nextStep));
+      setFanReady((prev) => (prev === nextFanReady ? prev : nextFanReady));
     };
 
-    const trigger = ScrollTrigger.create({
-      trigger: sectionRef.current,
-      start: "top bottom",
-      end: "bottom top",
-      onUpdate: update,
-      onRefresh: update,
-    });
-    // Also update synchronously on native scroll/resize so step copy, fan arc
-    // and progress bar never lag a frame behind the visual scroll position.
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    update();
+    apply(shared.current.p);
+    return subscribe(apply);
+  }, [subscribe, shared]);
 
-    return () => {
-      trigger.kill();
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, []);
-
-  const current = STEPS[step];
+  const priceLabel = formatPrice(productPrice(EDITION_01, currency), currency);
+  const posterIndex = phase;
+  const ctaVisible = fanReady || !pinned;
 
   return (
-    <section ref={sectionRef} id="unbox" className="relative h-[280vh] bg-paper md:h-[320vh]" aria-label="Unboxing and fan">
-      <div ref={stickyRef} data-unbox-sticky className="sticky top-[72px] flex h-[calc(100vh-72px)] flex-col overflow-hidden bg-paper">
-        <div className="relative flex min-h-0 flex-1 flex-col md:grid md:grid-cols-[minmax(0,0.88fr)_minmax(0,1.6fr)]">
-          {/* Left editorial column (desktop) */}
-          <div className="relative z-40 hidden flex-col justify-between border-r border-stone bg-paper p-8 md:order-1 md:flex md:p-10">
-            <div key={current.index} className="unbox-copy">
-              <h2 className="font-display text-4xl font-extrabold uppercase leading-[0.95] tracking-[-0.045em] lg:text-5xl">
-                {current.title}
+    <section
+      id="unbox"
+      ref={sectionRef}
+      data-fan-angle="0"
+      aria-label="Unbox and fan study"
+      className="relative bg-[#E3E3DF]"
+    >
+      {/* Transparent pinned layer above the fixed 3D canvas; section bg below canvas */}
+      <div data-unbox-pin className="relative z-20 min-h-[100svh] bg-transparent pt-[72px] lg:h-[100svh]">
+        <div className="mx-auto flex h-full max-w-[1440px] flex-col px-6 pb-5 pt-4 md:px-10 md:pb-8 md:pt-6 lg:grid lg:grid-cols-[minmax(320px,0.85fr)_1.4fr] lg:items-center lg:gap-10 lg:pt-0">
+          {/* Left copy & live indicator */}
+          <div className="shrink-0">
+            <div className="flex items-center gap-3 font-mono text-[12px] uppercase tracking-[0.08em] text-graphite">
+              <span className="inline-block h-2 w-2 rounded-full bg-ink" aria-hidden="true" />
+              <span>Edition 01 // Unbox sequence</span>
+            </div>
+
+            <div className="mt-2 min-h-[3.8rem] sm:min-h-[4.6rem] lg:mt-4 lg:min-h-[8.5rem]">
+              <h2 className="font-display text-[32px] font-extrabold uppercase leading-[0.94] tracking-[-0.045em] text-ink sm:text-[44px] lg:text-[64px]">
+                {HEADINGS[phase]}
               </h2>
-              <p className="mt-6 max-w-sm text-[18px] leading-[1.4] text-graphite">{current.body}</p>
             </div>
 
-            <div className="space-y-4">
-              <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-ink" aria-live="off">
-                FAN ARC // <span ref={fanDesktopRef}>0°</span> → 128°
-              </p>
-              <AnimatePresence>
-                {showCta && (
-                  <motion.button
-                    type="button"
-                    onClick={() => addItem(products[0])}
-                    initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={reducedMotion ? undefined : { opacity: 0, y: 12 }}
-                    transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                    className="btn-primary magnetic-button h-12 gap-6 px-5"
-                  >
-                    Acquire Edition 01 — {formatPrice(products[0].price, currency)} <ArrowRight size={16} strokeWidth={1.5} />
-                  </motion.button>
-                )}
-              </AnimatePresence>
-            </div>
-          </div>
-
-          {/* Single 3D deck stage */}
-          <div className="relative order-1 min-h-0 flex-1 overflow-hidden md:order-2 md:flex-none">
-            <div data-deck-anchor="unbox" className="pointer-events-none absolute inset-4 md:inset-8" />
-          </div>
-
-          {/* Mobile compact caption */}
-          <div className="relative z-40 border-t border-stone bg-paper px-6 py-4 md:hidden">
-            <p className="font-display text-2xl font-extrabold uppercase tracking-[-0.03em]">{current.title}</p>
-            <p className="mt-2 font-mono text-[12px] uppercase tracking-[0.08em] text-ink">
-              FAN ARC // <span ref={fanMobileRef}>0°</span> → 128°
+            <p className="mt-2 max-w-md font-serif text-[14px] leading-[1.45] text-ink sm:text-[15px] md:text-[17px] lg:mt-4">
+              Air-cushion embossing traps micro-pockets of air between every card. Fifty-two cards spread into one continuous 128° arc.
             </p>
-            <AnimatePresence>
-              {showCta && (
-                <motion.button
-                  type="button"
-                  onClick={() => addItem(products[0])}
-                  initial={reducedMotion ? false : { opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={reducedMotion ? undefined : { opacity: 0, y: 8 }}
-                  transition={{ duration: 0.3 }}
-                  className="btn-primary magnetic-button mt-4 h-12 gap-6 px-5"
-                >
-                  Acquire Edition 01 — {formatPrice(products[0].price, currency)} <ArrowRight size={16} strokeWidth={1.5} />
-                </motion.button>
-              )}
-            </AnimatePresence>
-          </div>
-        </div>
 
-        <div className="relative z-40 border-t border-stone bg-paper">
-          <div className="h-[2px] w-full origin-left bg-ink" ref={progressRef} style={{ transform: "scaleX(0)" }} />
+            <div className="mt-3 max-w-md rounded-2xl border border-stone bg-paper p-3.5 lg:mt-7 lg:p-5">
+              <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-ink">
+                {"FAN ARC // "}
+                <span ref={arcSpanRef} data-fan-arc-readout>{0}</span>
+                {"° → 128°"}
+              </p>
+              <div className="mt-2 flex items-baseline justify-between gap-4">
+                <span
+                  ref={bigDegRef}
+                  className="font-mono text-[34px] font-medium leading-none text-ink lg:text-[46px]"
+                >
+                  0°
+                </span>
+                <span className="font-mono text-[12px] uppercase tracking-[0.05em] text-graphite">
+                  52 cards // Max 128°
+                </span>
+              </div>
+              <div className="mt-3 h-[2px] w-full bg-stone" aria-hidden="true">
+                <div ref={barRef} className="h-full w-full origin-left bg-ink" style={{ transform: "scaleX(0)" }} />
+              </div>
+            </div>
+
+            {!pinned && (
+              <div className="mt-4 max-w-md">
+                <p className="mb-2 font-mono text-[12px] uppercase tracking-[0.06em] text-graphite">
+                  Phase control
+                </p>
+                <div className="grid grid-cols-4 gap-2" role="group" aria-label="Unbox phase controls">
+                  {PHASE_STEPS.map((step, index) => {
+                    const active = stepIndex === index;
+                    return (
+                      <button
+                        key={step.label}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setManualProgress(step.p)}
+                        className={`h-10 rounded-lg border px-1.5 font-mono text-[11px] uppercase tracking-[0.02em] transition-colors sm:text-[12px] ${
+                          active
+                            ? "border-carbon bg-carbon text-paper"
+                            : "border-graphite bg-paper text-ink hover:bg-paper/70"
+                        }`}
+                      >
+                        {step.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div
+              className={`mt-4 transition-opacity duration-300 lg:mt-6 ${
+                ctaVisible ? "opacity-100" : "pointer-events-none opacity-0"
+              }`}
+              aria-hidden={!ctaVisible}
+            >
+              <button
+                type="button"
+                tabIndex={ctaVisible ? 0 : -1}
+                onClick={() => addItem(EDITION_01, 1, true)}
+                className="btn-primary unbox-cta group h-[50px] w-full justify-between px-5 sm:w-auto sm:justify-center sm:gap-6"
+              >
+                <span>{`Acquire Edition 01 — ${priceLabel}`}</span>
+                <ArrowRight size={15} strokeWidth={1.6} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          {/* Anchor area for the persistent 3D fan — keep background transparent */}
+          <div className="relative mt-3 min-h-[200px] w-full flex-1 lg:mt-0 lg:h-[80%] lg:flex-none">
+            <div data-deck-anchor="unbox" className="relative h-full w-full">
+              {/* Static poster fallback when WebGL is off / reduced motion, until 3D is live */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={assetUrl(POSTERS[posterIndex].src)}
+                alt={POSTERS[posterIndex].alt}
+                className={`pointer-events-none absolute inset-0 h-full w-full rounded-[20px] bg-[#E3E3DF] object-contain transition-opacity duration-500 ${
+                  live3d ? "opacity-0" : "opacity-100"
+                }`}
+              />
+            </div>
+
+            <div className="pointer-events-none absolute bottom-2 right-2 hidden font-mono text-[12px] uppercase tracking-[0.08em] text-graphite lg:block">
+              {pinned ? `SCROLL TO FAN // P ${(phase === 0 ? "00–29" : phase === 1 ? "30–49" : "50–100")}%` : "PHASE STUDY // 52 CARDS"}
+            </div>
+          </div>
         </div>
       </div>
     </section>

@@ -11,8 +11,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const product = products.find((item) => item.slug === slug);
   return product
-    ? { title: `${product.name} // AROUND`, description: product.edition }
-    : { title: "Object not found // AROUND" };
+    ? { title: `${product.name} — ${product.edition}`, description: product.description }
+    : { title: "Product not found" };
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {

@@ -2,26 +2,55 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "motion/react";
 import { ArrowUpRight, Menu, ShoppingBag, X } from "lucide-react";
-import { useCartStore } from "@/store/useCartStore";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useCartStore } from "@/store/useCartStore";
 
-const LINKS = ["Shop", "Moves", "Archive"];
-const EASE = [0.16, 1, 0.3, 1] as const;
+const LINKS = [
+  { label: "Shop", href: "/shop" },
+  { label: "Moves", href: "/moves" },
+  { label: "Archive", href: "/archive" },
+];
 
 export default function Navbar() {
   const pathname = usePathname();
-  const { items, currency, setCurrency, setCartOpen } = useCartStore();
+  const items = useCartStore((state) => state.items);
+  const currency = useCartStore((state) => state.currency);
+  const setCurrency = useCartStore((state) => state.setCurrency);
+  const setCartOpen = useCartStore((state) => state.setCartOpen);
+
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const reducedMotion = useReducedMotion();
+  const progressRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const firstMobileLinkRef = useRef<HTMLAnchorElement>(null);
   const count = items.reduce((sum, item) => sum + item.quantity, 0);
 
-  const { scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, { stiffness: 180, damping: 30, restDelta: 0.001 });
+  useEffect(() => {
+    void useCartStore.persist.rehydrate();
+  }, []);
+
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const p = Math.min(1, Math.max(0, window.scrollY / max));
+      if (progressRef.current) {
+        progressRef.current.style.transform = `scaleX(${p.toFixed(5)})`;
+      }
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [pathname]);
 
   const closeMenu = useCallback((restoreFocus = false) => {
     setOpen(false);
@@ -29,11 +58,8 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    setOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     if (!open) return;
@@ -56,197 +82,132 @@ export default function Navbar() {
     };
   }, [open, closeMenu]);
 
-  const isActive = (item: string) => pathname.startsWith(`/${item.toLowerCase()}`);
+  const isActive = (href: string) => pathname.startsWith(href);
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 h-[72px] border-b bg-paper transition-colors duration-300 ${
-        scrolled ? "border-graphite" : "border-stone"
-      }`}
-    >
+    <header className="fixed inset-x-0 top-0 z-50 h-[72px] border-b border-stone bg-paper">
       <div className="mx-auto flex h-full max-w-[1600px] items-stretch px-4 md:px-8">
-        <motion.div
-          initial={reducedMotion ? false : { opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.1, ease: EASE }}
-          className="mr-auto flex items-center"
-        >
-          <Link href="/" className="group/brand flex items-center gap-3 text-ink" aria-label="AROUND — home">
-            <span className="nav-wordmark text-[22px] min-[400px]:text-[28px] md:text-[38px]">AROUND</span>
+        <div className="mr-auto flex items-center">
+          <Link href="/" className="group/brand flex items-center gap-2.5 text-ink" aria-label="AROUND — home">
+            <span className="nav-wordmark text-[20px] min-[400px]:text-[24px] md:text-[28px]">AROUND</span>
             <svg
               width="18"
               height="18"
               viewBox="0 0 20 20"
               fill="none"
               aria-hidden="true"
-              className="hidden shrink-0 transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover/brand:rotate-180 min-[400px]:block"
+              className="shrink-0 transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover/brand:rotate-180"
             >
-              <circle cx="10" cy="10" r="7.5" stroke="currentColor" strokeWidth="1.2" />
-              <circle cx="10" cy="2.5" r="1.6" fill="currentColor" />
+              <circle cx="10" cy="10" r="7.5" stroke="currentColor" strokeWidth="1.4" />
+              <circle cx="10" cy="10" r="2" fill="currentColor" />
             </svg>
           </Link>
-        </motion.div>
+        </div>
 
         <nav aria-label="Main navigation" className="hidden items-stretch md:flex">
-          {LINKS.map((item, index) => {
-            const active = isActive(item);
+          {LINKS.map((item) => {
+            const active = isActive(item.href);
             return (
-              <motion.div
-                key={item}
-                initial={reducedMotion ? false : { opacity: 0, y: -8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.16 + index * 0.06, ease: EASE }}
-                className="flex"
+              <Link
+                key={item.href}
+                href={item.href}
+                data-active={active}
+                aria-current={active ? "page" : undefined}
+                className="nav-link"
               >
-                <Link
-                  href={`/${item.toLowerCase()}`}
-                  data-active={active}
-                  aria-current={active ? "page" : undefined}
-                  className="nav-link group"
-                >
-                  <span className="transition-transform duration-300 group-hover:-translate-y-px">{item}</span>
-                  {active && (
-                    <motion.span
-                      layoutId="topbar-active-link"
-                      className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-[2px] bg-ink transition-opacity duration-300 group-hover:opacity-0"
-                      transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }}
-                    />
-                  )}
-                </Link>
-              </motion.div>
+                {item.label}
+              </Link>
             );
           })}
         </nav>
 
-        <div className="relative z-10 flex items-stretch font-ui">
-          <button
-            type="button"
-            onClick={() => setCurrency(currency === "EUR" ? "USD" : "EUR")}
-            className="topbar-cell flex min-w-12 items-center justify-center overflow-hidden border-l border-stone px-2 text-[12px] font-medium tracking-[-.02em] text-graphite transition-colors duration-300 hover:text-ink md:min-w-20 md:px-0"
-            aria-label={`Switch currency, currently ${currency}`}
-          >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={currency}
-                initial={reducedMotion ? false : { y: -12, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                exit={reducedMotion ? undefined : { y: 12, opacity: 0 }}
-                transition={{ duration: 0.22, ease: EASE }}
-                className="block"
+        <div className="flex items-stretch font-ui">
+          <div role="group" aria-label="Currency selector" className="flex items-center border-l border-stone px-2 md:px-3">
+            {(["USD", "EUR"] as const).map((curr) => (
+              <button
+                key={curr}
+                type="button"
+                aria-pressed={currency === curr}
+                onClick={() => setCurrency(curr)}
+                className={`h-8 rounded-[4px] px-2 font-mono text-[12px] font-medium tracking-[0.04em] transition-colors ${
+                  currency === curr ? "bg-carbon text-paper" : "text-graphite hover:text-ink"
+                }`}
               >
-                {currency === "EUR" ? "EUR €" : "USD $"}
-              </motion.span>
-            </AnimatePresence>
-          </button>
+                {curr}
+              </button>
+            ))}
+          </div>
 
           <button
             type="button"
-            onClick={() => { closeMenu(); setCartOpen(true); }}
-            className="topbar-cell group relative flex w-14 items-center justify-center border-l border-stone text-graphite transition-colors duration-300 hover:text-ink md:w-16"
-            aria-label={`Open cart with ${count} items`}
+            onClick={() => {
+              closeMenu();
+              setCartOpen(true);
+            }}
+            className="relative flex items-center justify-center gap-2 border-l border-stone px-3 text-ink transition-colors hover:bg-concrete md:px-5"
+            aria-label={`Open cart, ${count} ${count === 1 ? "item" : "items"}`}
           >
-            <motion.span
-              className="block"
-              whileHover={reducedMotion ? undefined : { y: -2, rotate: -6 }}
-              whileTap={reducedMotion ? undefined : { scale: 0.9 }}
-              transition={{ type: "spring", stiffness: 420, damping: 24 }}
+            <ShoppingBag size={18} strokeWidth={1.5} aria-hidden="true" />
+            <span
+              data-cart-count={count}
+              className="flex h-5 min-w-5 items-center justify-center rounded-full bg-carbon px-1.5 font-mono text-[11px] font-medium text-paper"
             >
-              <ShoppingBag size={18} strokeWidth={1.5} />
-            </motion.span>
-            <AnimatePresence mode="popLayout">
-              {count > 0 && (
-                <motion.span
-                  key={count}
-                  initial={reducedMotion ? false : { scale: 0.4, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={reducedMotion ? undefined : { scale: 0.4, opacity: 0 }}
-                  transition={{ type: "spring", stiffness: 520, damping: 24 }}
-                  className="absolute right-1 top-1.5 flex h-5 min-w-5 items-center justify-center bg-carbon px-1 font-ui text-[12px] font-medium text-paper md:right-2 md:top-2"
-                >
-                  {count}
-                </motion.span>
-              )}
-            </AnimatePresence>
+              {count}
+            </span>
           </button>
 
           <button
             ref={menuButtonRef}
             type="button"
             onClick={() => setOpen((value) => !value)}
-            className="topbar-cell flex w-12 items-center justify-center border-l border-stone text-graphite transition-colors duration-300 hover:text-ink md:hidden"
+            className="flex w-12 items-center justify-center border-l border-stone text-ink md:hidden"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="mobile-nav"
           >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={open ? "close" : "menu"}
-                initial={reducedMotion ? false : { rotate: -45, opacity: 0 }}
-                animate={{ rotate: 0, opacity: 1 }}
-                exit={reducedMotion ? undefined : { rotate: 45, opacity: 0 }}
-                transition={{ duration: 0.2, ease: EASE }}
-                className="block"
-              >
-                {open ? <X size={19} strokeWidth={1.5} /> : <Menu size={19} strokeWidth={1.5} />}
-              </motion.span>
-            </AnimatePresence>
+            {open ? <X size={20} strokeWidth={1.5} /> : <Menu size={20} strokeWidth={1.5} />}
           </button>
         </div>
       </div>
 
-      <motion.div
-        style={{ scaleX: progress }}
+      {/* 2px scroll-progress bar contained inside the header bottom — never overlaps content */}
+      <div
+        ref={progressRef}
+        aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left bg-ink"
+        style={{ transform: "scaleX(0)" }}
       />
 
-      <AnimatePresence>
-        {open && (
-          <>
-            <motion.button
-              key="scrim"
-              type="button"
-              tabIndex={-1}
-              aria-label="Close menu"
-              onClick={() => closeMenu()}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.25 }}
-              className="fixed inset-x-0 bottom-0 top-[72px] z-40 bg-carbon/35 backdrop-blur-[2px] md:hidden"
-            />
-            <motion.nav
-              key="mobile-nav"
-              id="mobile-nav"
-              aria-label="Mobile navigation"
-              initial={reducedMotion ? { opacity: 0 } : { clipPath: "inset(0 0 100% 0)", opacity: 0.7 }}
-              animate={reducedMotion ? { opacity: 1 } : { clipPath: "inset(0 0 0% 0)", opacity: 1 }}
-              exit={reducedMotion ? { opacity: 0 } : { clipPath: "inset(0 0 100% 0)", opacity: 0.7 }}
-              transition={{ duration: reducedMotion ? 0.15 : 0.45, ease: EASE }}
-              className="absolute inset-x-0 top-[71px] z-50 flex flex-col border-b border-stone bg-paper md:hidden"
-            >
-              {LINKS.map((item, index) => (
-                <motion.div
-                  key={item}
-                  initial={reducedMotion ? false : { y: 16, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ delay: reducedMotion ? 0 : 0.08 + index * 0.06, duration: 0.4, ease: EASE }}
-                >
-                  <Link
-                    ref={index === 0 ? firstMobileLinkRef : undefined}
-                    href={`/${item.toLowerCase()}`}
-                    onClick={() => closeMenu()}
-                    aria-current={isActive(item) ? "page" : undefined}
-                    className="flex items-center justify-between border-b border-stone px-6 py-6 font-display text-[40px] font-extrabold uppercase leading-none tracking-[-.05em] text-ink transition-colors duration-300 hover:bg-ink hover:text-paper"
-                  >
-                    {item}
-                    <ArrowUpRight size={20} strokeWidth={1.5} />
-                  </Link>
-                </motion.div>
-              ))}
-            </motion.nav>
-          </>
-        )}
-      </AnimatePresence>
+      {open && (
+        <>
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label="Close menu"
+            onClick={() => closeMenu()}
+            className="fixed inset-x-0 bottom-0 top-[72px] z-40 bg-carbon/30 md:hidden"
+          />
+          <nav
+            id="mobile-nav"
+            aria-label="Mobile navigation"
+            className="absolute inset-x-0 top-[72px] z-50 flex flex-col border-b border-stone bg-paper md:hidden"
+          >
+            {LINKS.map((item, index) => (
+              <Link
+                key={item.href}
+                ref={index === 0 ? firstMobileLinkRef : undefined}
+                href={item.href}
+                onClick={() => closeMenu()}
+                aria-current={isActive(item.href) ? "page" : undefined}
+                className="flex items-center justify-between border-b border-stone px-6 py-5 font-display text-[32px] font-extrabold uppercase leading-none tracking-[-0.04em] text-ink"
+              >
+                {item.label}
+                <ArrowUpRight size={20} strokeWidth={1.5} aria-hidden="true" />
+              </Link>
+            ))}
+          </nav>
+        </>
+      )}
     </header>
   );
 }

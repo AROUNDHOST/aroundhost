@@ -2,34 +2,61 @@
 
 import { Minus, Plus } from "lucide-react";
 import { useState } from "react";
-import type { Product } from "@/data/products";
+import { productPrice, productSaveLabel, type Product } from "@/data/products";
 import { useCartStore } from "@/store/useCartStore";
 import { formatPrice } from "@/lib/utils";
 
 export default function ProductActions({ product }: { product: Product }) {
   const [quantity, setQuantity] = useState(1);
-  const { addItem, currency } = useCartStore();
-  const available = product.stock !== null && product.stock > 0;
-  const atLimit = product.stock === null || quantity >= product.stock;
+  const addItem = useCartStore((state) => state.addItem);
+  const currency = useCartStore((state) => state.currency);
+
+  const unit = productPrice(product, currency);
+  const available = product.stock > 0;
+  const saveLabel = productSaveLabel(product, currency);
 
   return (
     <div className="space-y-4">
-      <p className="font-mono text-2xl">{formatPrice(product.price, currency)}</p>
-      <p className="font-ui text-[12px] font-medium uppercase tracking-[-.02em] text-graphite">
-        {available ? `${product.stock} in stock` : "Sold out"}
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <p className="font-mono text-[30px] font-medium text-ink">{formatPrice(unit * quantity, currency)}</p>
+        {saveLabel && (
+          <span className="rounded-full border border-ink px-3 py-1 font-mono text-[12px] font-medium uppercase text-ink">
+            {saveLabel}
+          </span>
+        )}
+      </div>
+      <p className="font-mono text-[12px] uppercase tracking-[0.06em] text-graphite">
+        {available ? `${product.stock} available // Ships from Milano` : "Sold out"}
       </p>
-      <div className="flex gap-3">
-        <div className="btn-outline flex h-14 w-32 justify-between border-stone px-2 text-ink">
-          <button type="button" disabled={!available || quantity === 1} onClick={() => setQuantity((value) => Math.max(1, value - 1))} className="flex h-full w-10 items-center justify-center disabled:opacity-30" aria-label="Decrease quantity">
-            <Minus size={14} />
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <div className="flex h-14 items-center justify-between rounded-lg border border-graphite px-1 sm:w-36">
+          <button
+            type="button"
+            disabled={!available || quantity <= 1}
+            onClick={() => setQuantity((value) => Math.max(1, value - 1))}
+            className="flex h-full w-11 items-center justify-center text-ink disabled:opacity-30"
+            aria-label="Decrease quantity"
+          >
+            <Minus size={15} />
           </button>
-          <span className="text-center font-mono text-xs self-center">{quantity}</span>
-          <button type="button" disabled={atLimit} onClick={() => setQuantity((value) => Math.min(value + 1, product.stock ?? value))} className="flex h-full w-10 items-center justify-center disabled:opacity-30" aria-label="Increase quantity">
-            <Plus size={14} />
+          <span className="text-center font-mono text-[15px] text-ink">{quantity}</span>
+          <button
+            type="button"
+            disabled={!available || quantity >= product.stock}
+            onClick={() => setQuantity((value) => Math.min(product.stock, value + 1))}
+            className="flex h-full w-11 items-center justify-center text-ink disabled:opacity-30"
+            aria-label="Increase quantity"
+          >
+            <Plus size={15} />
           </button>
         </div>
-        <button type="button" disabled={!available} onClick={() => addItem(product, quantity)} className="btn-primary h-14 flex-1 justify-between px-5">
-          {available ? <>Add to cart<span className="hidden sm:inline"> // {formatPrice(product.price * quantity, currency)}</span></> : "Sold out"}
+        <button
+          type="button"
+          disabled={!available}
+          onClick={() => addItem(product, quantity, true)}
+          className="btn-primary h-14 flex-1 px-5"
+        >
+          {available ? `Add to cart — ${formatPrice(unit * quantity, currency)}` : "Sold out"}
         </button>
       </div>
     </div>
