@@ -10,6 +10,12 @@ const MovesCanvas = dynamic(() => import("@/components/three/MovesCanvas"), {
   loading: () => <div className="h-full min-h-[360px] animate-pulse bg-carbon" />,
 });
 
+const GROUPS = [
+  { label: "Fans & aerials", level: "Foundation → Intermediate", indices: [0, 2] },
+  { label: "Packet cuts", level: "Intermediate", indices: [1] },
+  { label: "Isolations", level: "Advanced", indices: [3] },
+];
+
 export default function MovesLibrary() {
   const [selected, setSelected] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -22,8 +28,8 @@ export default function MovesLibrary() {
         <div className="pt-8 md:pt-0">
           <h1 className="page-title">Moves<br className="md:hidden" /> in motion.</h1>
         </div>
-        <p className="max-w-xs text-[16px] leading-[1.4] text-graphite md:text-right">
-          Select a move. Drag the scene to orbit.
+        <p className="max-w-xs font-editorial text-[18px] leading-[1.4] text-graphite md:text-right">
+          Motion tutorials by level. Select a move, drag the scene to orbit.
         </p>
       </header>
 
@@ -32,12 +38,14 @@ export default function MovesLibrary() {
           <div className="absolute inset-0">
             <MovesCanvas moveIndex={selected} playing={playing} resetKey={resetKey} />
           </div>
-          <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-5 text-paper md:p-8">
+          <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 text-paper md:p-8">
             <div>
-              <p className="font-ui text-[11px] font-medium uppercase tracking-[-.02em] text-silver">{move.difficulty}</p>
+              <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-silver">
+                {move.difficulty} // {move.category} tutorial
+              </p>
               <h2 className="mt-2 font-display text-3xl font-extrabold uppercase md:text-5xl">{move.name}</h2>
             </div>
-            <div className="flex gap-2">
+            <div className="flex shrink-0 gap-2">
               <button type="button" onClick={() => setPlaying((value) => !value)} className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/40 font-ui text-paper transition-colors hover:bg-paper hover:text-carbon" aria-label={playing ? "Pause animation" : "Play animation"}>
                 {playing ? <Pause size={17} /> : <Play size={17} />}
               </button>
@@ -50,21 +58,38 @@ export default function MovesLibrary() {
 
         <aside className="mx-auto w-full max-w-[1280px]">
           <div className="border-b border-stone p-6 md:p-8">
-            <div>
-              {cardistryMoves.map((item, index) => (
-                <button type="button" key={item.id} onClick={() => { setSelected(index); setPlaying(true); }} className={`grid w-full grid-cols-[36px_1fr] items-center border-t border-stone py-4 text-left transition-opacity ${selected === index ? "opacity-100" : "opacity-45 hover:opacity-100"}`}>
-                  <span className="font-mono text-[10px] text-graphite">0{index + 1}</span>
-                  <span className="font-display text-lg font-extrabold uppercase">{item.name}</span>
-                </button>
-              ))}
-            </div>
+            {GROUPS.map((group) => (
+              <div key={group.label} className="mb-6 last:mb-0">
+                <div className="flex items-baseline justify-between gap-3 border-b border-stone pb-2">
+                  <p className="font-display text-sm font-extrabold uppercase tracking-[0.04em]">{group.label}</p>
+                  <p className="font-mono text-[12px] uppercase tracking-[0.06em] text-graphite">{group.level}</p>
+                </div>
+                {group.indices.map((index) => {
+                  const item = cardistryMoves[index];
+                  return (
+                    <button
+                      type="button"
+                      key={item.id}
+                      onClick={() => { setSelected(index); setPlaying(true); setResetKey((value) => value + 1); }}
+                      aria-pressed={selected === index}
+                      className={`grid w-full grid-cols-[36px_1fr] items-center border-t border-stone py-4 text-left transition-opacity ${
+                        selected === index ? "opacity-100" : "opacity-70 hover:opacity-100"
+                      }`}
+                    >
+                      <span className="font-mono text-[12px] text-graphite">0{index + 1}</span>
+                      <span className="font-display text-lg font-extrabold uppercase">{item.name}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
           </div>
           <div className="p-6 md:p-8">
-            <p className="text-[18px] leading-[1.4] text-graphite">{move.description}</p>
+            <p className="font-editorial text-[18px] leading-[1.4] text-graphite">{move.description}</p>
             <ol className="mt-6">
               {move.steps.map((step, index) => (
-                <li key={step} className="grid grid-cols-[32px_1fr] border-t border-stone py-4 text-[16px] leading-[1.4]">
-                  <span className="font-mono text-[10px] text-graphite">0{index + 1}</span>
+                <li key={step} className="grid grid-cols-[32px_1fr] border-t border-stone py-4 font-editorial text-[16px] leading-[1.4]">
+                  <span className="font-mono text-[12px] text-graphite">0{index + 1}</span>
                   <span>{step}</span>
                 </li>
               ))}

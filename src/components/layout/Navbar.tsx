@@ -122,7 +122,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setCurrency(currency === "EUR" ? "USD" : "EUR")}
-            className="topbar-cell flex min-w-12 items-center justify-center overflow-hidden border-l border-stone px-2 text-[11px] font-medium tracking-[-.02em] text-graphite transition-colors duration-300 hover:text-ink md:min-w-20 md:px-0"
+            className="topbar-cell flex min-w-12 items-center justify-center overflow-hidden border-l border-stone px-2 text-[12px] font-medium tracking-[-.02em] text-graphite transition-colors duration-300 hover:text-ink md:min-w-20 md:px-0"
             aria-label={`Switch currency, currently ${currency}`}
           >
             <AnimatePresence mode="wait" initial={false}>
@@ -161,7 +161,7 @@ export default function Navbar() {
                   animate={{ scale: 1, opacity: 1 }}
                   exit={reducedMotion ? undefined : { scale: 0.4, opacity: 0 }}
                   transition={{ type: "spring", stiffness: 520, damping: 24 }}
-                  className="absolute right-1 top-1.5 flex h-4 min-w-4 items-center justify-center bg-carbon px-1 font-ui text-[9px] font-medium text-paper md:right-2 md:top-2"
+                  className="absolute right-1 top-1.5 flex h-5 min-w-5 items-center justify-center bg-carbon px-1 font-ui text-[12px] font-medium text-paper md:right-2 md:top-2"
                 >
                   {count}
                 </motion.span>

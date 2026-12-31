@@ -6,6 +6,7 @@ import { Minus, Plus, X, ArrowRight } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FREE_SHIPPING_THRESHOLD, useCartStore } from "@/store/useCartStore";
 import { formatPrice } from "@/lib/utils";
+import ProductVisual from "@/components/shop/ProductVisual";
 
 export default function CartDrawer() {
   const { items, cartOpen, setCartOpen, increment, decrement, removeItem, currency, placeDemoOrder, subtotal } = useCartStore();
@@ -109,7 +110,7 @@ export default function CartDrawer() {
             ) : (
               <>
                 <div className="shrink-0 border-b border-stone p-6">
-                  <p className="font-ui text-[11px] font-medium uppercase tracking-[-.02em] text-graphite">{remaining > 0 ? `Free express shipping // ${formatPrice(remaining, currency)} away` : "Free express shipping unlocked"}</p>
+                  <p className="font-ui text-[12px] font-medium uppercase tracking-[-.02em] text-graphite">{remaining > 0 ? `Free express shipping // ${formatPrice(remaining, currency)} away` : "Free express shipping unlocked"}</p>
                   <div className="mt-3 h-px bg-stone"><motion.div className="h-full bg-carbon" animate={{ width: `${Math.min(100, (amount / FREE_SHIPPING_THRESHOLD) * 100)}%` }} /></div>
                 </div>
                 <div data-lenis-prevent data-lenis-prevent-wheel className="flex-1 overflow-y-auto overscroll-contain p-6">
@@ -117,10 +118,12 @@ export default function CartDrawer() {
                     <p className="py-16 text-center text-[18px] leading-[1.4] text-graphite">Your cart is empty.</p>
                   ) : items.map((item) => (
                     <div key={item.id} className="grid grid-cols-[88px_1fr] gap-4 border-b border-stone py-5">
-                      <div className="card-art h-[112px] rounded-xl"><div className="mini-card" /></div>
+                      <Link href={`/product/${item.slug}`} onClick={close} className="overflow-hidden rounded-xl">
+                        <ProductVisual variant={item.visual} className="h-[112px] w-full" />
+                      </Link>
                       <div>
                         <div className="flex justify-between gap-3">
-                          <div><h3 className="font-display text-sm font-extrabold uppercase">{item.name}</h3><p className="mt-1 font-mono text-[9px] text-graphite">{item.edition}</p></div>
+                          <div><h3 className="font-display text-sm font-extrabold uppercase">{item.name}</h3><p className="mt-1 font-mono text-[12px] text-graphite">{item.edition}</p></div>
                           <button type="button" onClick={() => removeItem(item.id)} className="text-graphite" aria-label={`Remove ${item.name}`}><X size={14} /></button>
                         </div>
                         <div className="mt-6 flex items-center justify-between">
@@ -136,7 +139,7 @@ export default function CartDrawer() {
                   ))}
                 </div>
                 <div className="shrink-0 border-t border-stone p-6">
-                  <div className="mb-5 flex justify-between"><span className="font-ui text-[11px] font-semibold uppercase">Subtotal</span><span className="font-mono text-lg">{formatPrice(amount, currency)}</span></div>
+                  <div className="mb-5 flex justify-between"><span className="font-ui text-[12px] font-semibold uppercase">Subtotal</span><span className="font-mono text-lg">{formatPrice(amount, currency)}</span></div>
                   <button type="button" disabled={items.length === 0} onClick={checkout} className="btn-primary h-14 w-full justify-between px-5">
                     Create demo order <ArrowRight size={18} strokeWidth={1.5} />
                   </button>

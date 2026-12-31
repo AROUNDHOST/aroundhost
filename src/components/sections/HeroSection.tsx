@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { ArrowDownRight, ArrowRight } from "lucide-react";
-import { useCartStore } from "@/store/useCartStore";
+import { FREE_SHIPPING_THRESHOLD, useCartStore } from "@/store/useCartStore";
 import { products } from "@/data/products";
 import { motion } from "motion/react";
 import { formatPrice } from "@/lib/utils";
@@ -71,7 +71,7 @@ export default function HeroSection() {
           </div>
           <div className="mt-10 border-t border-stone pt-6 font-mono text-[12px] uppercase leading-6 tracking-[0.08em] text-graphite">
             <p>Limited to 2500 decks</p>
-            <p>Free express shipping over $80 — worldwide</p>
+            <p>Free express shipping over {formatPrice(FREE_SHIPPING_THRESHOLD, currency)} — worldwide</p>
           </div>
         </motion.div>
       </div>

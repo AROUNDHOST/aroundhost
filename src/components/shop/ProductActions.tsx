@@ -15,7 +15,7 @@ export default function ProductActions({ product }: { product: Product }) {
   return (
     <div className="space-y-4">
       <p className="font-mono text-2xl">{formatPrice(product.price, currency)}</p>
-      <p className="font-ui text-[11px] font-medium uppercase tracking-[-.02em] text-graphite">
+      <p className="font-ui text-[12px] font-medium uppercase tracking-[-.02em] text-graphite">
         {available ? `${product.stock} in stock` : "Sold out"}
       </p>
       <div className="flex gap-3">
