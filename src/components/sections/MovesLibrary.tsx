@@ -86,7 +86,7 @@ export default function MovesLibrary() {
 
                 <div className="grid gap-8 lg:grid-cols-2">
                   {list.map((move) => (
-                    <article key={move.id} className="card-surface overflow-hidden" id={move.id}>
+                    <article key={move.id} className="card-surface scroll-mt-28 overflow-hidden" id={move.id}>
                       <div className="relative bg-concrete">
                         <video
                           ref={(el) => {

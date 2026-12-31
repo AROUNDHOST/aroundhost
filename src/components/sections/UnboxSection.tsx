@@ -37,7 +37,6 @@ export default function UnboxSection() {
   const [fanReady, setFanReady] = useState(false);
 
   const sectionRef = useRef<HTMLElement>(null);
-  const arcSpanRef = useRef<HTMLSpanElement>(null);
   const bigDegRef = useRef<HTMLSpanElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
 
@@ -47,7 +46,6 @@ export default function UnboxSection() {
       const deg = fanAmount(p) * 128;
       const degRounded = Math.round(deg);
 
-      if (arcSpanRef.current) arcSpanRef.current.textContent = String(degRounded);
       if (bigDegRef.current) bigDegRef.current.textContent = `${degRounded}°`;
       if (barRef.current) barRef.current.style.transform = `scaleX(${(deg / 128).toFixed(4)})`;
       if (sectionRef.current) sectionRef.current.setAttribute("data-fan-angle", String(degRounded));
@@ -99,13 +97,12 @@ export default function UnboxSection() {
 
             <div className="mt-3 max-w-md rounded-2xl border border-stone bg-paper p-3.5 lg:mt-7 lg:p-5">
               <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-ink">
-                {"FAN ARC // "}
-                <span ref={arcSpanRef} data-fan-arc-readout>{0}</span>
-                {"° → 128°"}
+                FAN ARC // 0° → 128°
               </p>
               <div className="mt-2 flex items-baseline justify-between gap-4">
                 <span
                   ref={bigDegRef}
+                  data-fan-arc-readout
                   className="font-mono text-[34px] font-medium leading-none text-ink lg:text-[46px]"
                 >
                   0°
