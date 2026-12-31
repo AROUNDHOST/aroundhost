@@ -8,21 +8,18 @@ import { clamp01 } from "@/lib/deckJourneyState";
 const STEPS = [
   {
     index: "01",
-    label: "OPEN SEAL",
     title: "Break the seal.",
     body: "The tuck flap lifts on its scored hinge. Fifty-four cards wait under compressed paperboard, sealed for a run of 2,500.",
     metric: "HINGE OPENING // 158°",
   },
   {
     index: "02",
-    label: "LIFT CORE",
     title: "Lift the core.",
     body: "Crushed premium stock rises out of the tuck box. Traditionally cut edges align into a single coherent block before release.",
     metric: "STOCK THICKNESS // 0.28MM",
   },
   {
     index: "03",
-    label: "FULL FAN",
     title: "Open the fan.",
     body: "Air-cushion embossing traps micro-pockets of air between every card. Fifty-two faces spread into one continuous 128° arc.",
     metric: "FAN ARC // 128°",
@@ -82,7 +79,7 @@ export default function UnboxSection() {
   return (
     <section ref={sectionRef} id="unbox" className="relative h-[280vh] bg-paper md:h-[320vh]" aria-label="Unboxing and fan">
       <div ref={stickyRef} data-unbox-sticky className="sticky top-[72px] flex h-[calc(100vh-72px)] flex-col overflow-hidden bg-paper">
-        <div className="relative flex min-h-0 flex-1 flex-col md:grid md:grid-cols-[minmax(0,0.88fr)_minmax(0,1.6fr)_minmax(0,0.88fr)]">
+        <div className="relative flex min-h-0 flex-1 flex-col md:grid md:grid-cols-[minmax(0,0.88fr)_minmax(0,1.6fr)]">
           {/* Left editorial column (desktop) */}
           <div className="relative z-40 hidden flex-col justify-center border-r border-stone bg-paper p-8 md:order-1 md:flex md:p-10">
             <div key={current.index} className="unbox-copy">
@@ -104,41 +101,10 @@ export default function UnboxSection() {
             <p className="font-display text-2xl font-extrabold uppercase tracking-[-0.03em]">{current.title}</p>
             <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.12em] text-graphite">{current.metric}</p>
           </div>
-
-          {/* Right technical column (desktop) */}
-          <div className="relative z-40 hidden flex-col justify-center border-l border-stone bg-paper p-8 md:order-3 md:flex md:p-10">
-            <dl className="space-y-6 font-mono text-xs">
-              <div className="border-b border-stone pb-4">
-                <dt className="text-[10px] text-graphite">DECK COUNT</dt>
-                <dd className="mt-2 font-display text-3xl font-extrabold">52 + 2</dd>
-              </div>
-              <div className="border-b border-stone pb-4">
-                <dt className="text-[10px] text-graphite">FINISH</dt>
-                <dd className="mt-2 font-display text-xl font-extrabold">AIR-CUSHION</dd>
-              </div>
-              <div className="border-b border-stone pb-4">
-                <dt className="text-[10px] text-graphite">CUT</dt>
-                <dd className="mt-2 font-display text-xl font-extrabold">TRADITIONAL</dd>
-              </div>
-            </dl>
-          </div>
         </div>
 
         <div className="relative z-40 border-t border-stone bg-paper">
           <div className="h-[2px] w-full origin-left bg-ink" ref={progressRef} style={{ transform: "scaleX(0)" }} />
-          <div className="grid grid-cols-3">
-            {STEPS.map((s, i) => (
-              <div
-                key={s.index}
-                className={`flex items-center gap-3 rounded-b-[8px] px-4 py-3 font-ui text-[11px] font-medium uppercase tracking-[-.02em] transition-colors md:px-8 md:py-4 ${
-                  i === step ? "bg-carbon text-paper" : "text-graphite"
-                } ${i < 2 ? "border-r border-stone" : ""}`}
-              >
-                <span className={i === step ? "text-silver" : "text-ink"}>{s.index}</span>
-                <span className="hidden sm:inline">{s.label}</span>
-              </div>
-            ))}
-          </div>
         </div>
       </div>
     </section>
