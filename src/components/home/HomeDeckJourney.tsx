@@ -9,7 +9,7 @@ const HomeDeckCanvas = dynamic(() => import("@/components/three/HomeDeckCanvas")
 
 const CAMERA_Z = 10;
 const FOV_DEG = 35;
-const NAVBAR_H = 108;
+const NAVBAR_H = 72;
 
 function clampRange(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));

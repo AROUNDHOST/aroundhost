@@ -8,24 +8,24 @@ import { clamp01 } from "@/lib/deckJourneyState";
 const STEPS = [
   {
     index: "01",
-    label: "Open seal",
+    label: "OPEN SEAL",
     title: "Break the seal.",
     body: "The tuck flap lifts on its scored hinge. Fifty-four cards wait under compressed paperboard, sealed for a run of 2,500.",
-    metric: "Hinge opening 158°",
+    metric: "HINGE OPENING // 158°",
   },
   {
     index: "02",
-    label: "Lift core",
+    label: "LIFT CORE",
     title: "Lift the core.",
     body: "Crushed premium stock rises out of the tuck box. Traditionally cut edges align into a single coherent block before release.",
-    metric: "Stock thickness 0.28 mm",
+    metric: "STOCK THICKNESS // 0.28MM",
   },
   {
     index: "03",
-    label: "Full fan",
+    label: "FULL FAN",
     title: "Open the fan.",
     body: "Air-cushion embossing traps micro-pockets of air between every card. Fifty-two faces spread into one continuous 128° arc.",
-    metric: "Fan arc 128°",
+    metric: "FAN ARC // 128°",
   },
 ];
 
@@ -44,7 +44,7 @@ export default function UnboxSection() {
       if (!el || !stickyEl) return;
       const rect = el.getBoundingClientRect();
       const runway = Math.max(1, el.offsetHeight - stickyEl.offsetHeight);
-      const p = clamp01((108 - rect.top) / runway);
+      const p = clamp01((72 - rect.top) / runway);
 
       if (progressRef.current) {
         progressRef.current.style.transform = `scaleX(${p.toFixed(4)})`;
@@ -64,6 +64,8 @@ export default function UnboxSection() {
       onUpdate: update,
       onRefresh: update,
     });
+    // Also update synchronously on native scroll/resize so step copy and progress
+    // bar never lag a frame behind the visual scroll position.
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
     update();
@@ -79,43 +81,44 @@ export default function UnboxSection() {
 
   return (
     <section ref={sectionRef} id="unbox" className="relative h-[280vh] bg-paper md:h-[320vh]" aria-label="Unboxing and fan">
-      <div ref={stickyRef} data-unbox-sticky className="sticky top-[108px] flex h-[calc(100vh-108px)] flex-col overflow-hidden bg-paper">
+      <div ref={stickyRef} data-unbox-sticky className="sticky top-[72px] flex h-[calc(100vh-72px)] flex-col overflow-hidden bg-paper">
         <div className="relative flex min-h-0 flex-1 flex-col md:grid md:grid-cols-[minmax(0,0.88fr)_minmax(0,1.6fr)_minmax(0,0.88fr)]">
           {/* Left editorial column (desktop) */}
           <div className="relative z-40 hidden flex-col justify-center border-r border-stone bg-paper p-8 md:order-1 md:flex md:p-10">
-            <div key={current.index}>
-              <h2 className="heading-sm">{current.title}</h2>
-              <p className="mt-4 max-w-sm text-[16px] leading-[1.5] text-graphite">{current.body}</p>
-              <p className="caption-sans mt-8 text-ink">{current.metric}</p>
+            <div key={current.index} className="unbox-copy">
+              <h2 className="font-display text-4xl font-extrabold uppercase leading-[0.95] tracking-[-0.045em] lg:text-5xl">
+                {current.title}
+              </h2>
+              <p className="mt-6 max-w-sm text-[18px] leading-[1.4] text-graphite">{current.body}</p>
+              <p className="mt-8 font-mono text-[10px] uppercase tracking-[0.12em] text-ink">{current.metric}</p>
             </div>
           </div>
 
-          {/* Single 3D deck stage on a dark atmospheric surface */}
+          {/* Single 3D deck stage */}
           <div className="relative order-1 min-h-0 flex-1 overflow-hidden md:order-2 md:flex-none">
-            <div className="absolute inset-4 rounded-[24px] bg-carbon md:inset-8" />
             <div data-deck-anchor="unbox" className="pointer-events-none absolute inset-4 md:inset-8" />
           </div>
 
           {/* Mobile compact caption */}
           <div className="relative z-40 border-t border-stone bg-paper px-6 py-4 md:hidden">
-            <h2 className="heading-sm">{current.title}</h2>
-            <p className="caption-sans mt-2 text-graphite">{current.metric}</p>
+            <p className="font-display text-2xl font-extrabold uppercase tracking-[-0.03em]">{current.title}</p>
+            <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.12em] text-graphite">{current.metric}</p>
           </div>
 
           {/* Right technical column (desktop) */}
           <div className="relative z-40 hidden flex-col justify-center border-l border-stone bg-paper p-8 md:order-3 md:flex md:p-10">
-            <dl className="space-y-6">
+            <dl className="space-y-6 font-mono text-xs">
               <div className="border-b border-stone pb-4">
-                <dt className="caption-sans text-graphite">Deck count</dt>
-                <dd className="mt-2 font-mono text-[15px] text-ink">52 + 2</dd>
+                <dt className="text-[10px] text-graphite">DECK COUNT</dt>
+                <dd className="mt-2 font-display text-3xl font-extrabold">52 + 2</dd>
               </div>
               <div className="border-b border-stone pb-4">
-                <dt className="caption-sans text-graphite">Finish</dt>
-                <dd className="mt-2 font-mono text-[15px] text-ink">Air-cushion</dd>
+                <dt className="text-[10px] text-graphite">FINISH</dt>
+                <dd className="mt-2 font-display text-xl font-extrabold">AIR-CUSHION</dd>
               </div>
               <div className="border-b border-stone pb-4">
-                <dt className="caption-sans text-graphite">Cut</dt>
-                <dd className="mt-2 font-mono text-[15px] text-ink">Traditional</dd>
+                <dt className="text-[10px] text-graphite">CUT</dt>
+                <dd className="mt-2 font-display text-xl font-extrabold">TRADITIONAL</dd>
               </div>
             </dl>
           </div>
@@ -127,11 +130,11 @@ export default function UnboxSection() {
             {STEPS.map((s, i) => (
               <div
                 key={s.index}
-                className={`caption-sans flex items-center gap-3 px-4 py-3 transition-colors md:px-8 md:py-4 ${
-                  i === step ? "text-ink" : "text-silver"
+                className={`flex items-center gap-3 rounded-b-[8px] px-4 py-3 font-ui text-[11px] font-medium uppercase tracking-[-.02em] transition-colors md:px-8 md:py-4 ${
+                  i === step ? "bg-carbon text-paper" : "text-graphite"
                 } ${i < 2 ? "border-r border-stone" : ""}`}
               >
-                <span>{s.index}</span>
+                <span className={i === step ? "text-silver" : "text-ink"}>{s.index}</span>
                 <span className="hidden sm:inline">{s.label}</span>
               </div>
             ))}
