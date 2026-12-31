@@ -60,8 +60,8 @@ export default function Navbar() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 h-[72px] border-b transition-colors duration-300 ${
-        scrolled ? "border-graphite bg-paper/85 backdrop-blur-md" : "border-stone bg-paper"
+      className={`fixed inset-x-0 top-0 z-50 h-[72px] border-b bg-paper transition-colors duration-300 ${
+        scrolled ? "border-graphite" : "border-stone"
       }`}
     >
       <div className="mx-auto flex h-full max-w-[1600px] items-stretch px-4 md:px-8">

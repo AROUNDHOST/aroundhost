@@ -8,6 +8,7 @@ import { createCardTexture, createTuckFlapTexture, createTuckTexture } from "@/l
 import { deckJourney, lerp, smoothstep } from "@/lib/deckJourneyState";
 
 const CARD_COUNT = 52;
+const FAN_HALF_ANGLE = (128 * Math.PI) / 360; // 64° each side = 128° total arc
 const CARD_W = 1.32;
 const CARD_H = 1.86;
 const CARD_T = 0.0068;
@@ -241,13 +242,15 @@ function JourneyRig({ tier }: { tier: QualityTier }) {
     front.visible = cardsVisible;
     back.visible = cardsVisible;
 
-    // Unbox sub-stages: flap opens -> deck rises out -> 52-card fan -> box drops away
-    const flapOpen = smoothstep(0.06, 0.34, unboxP);
-    const rise = smoothstep(0.26, 0.58, unboxP);
-    const fanBase = smoothstep(0.56, 0.92, unboxP);
+    // Unbox phases: 0-15% face front, 15-30% flap, 30-50% rise,
+    // 50-85% open a continuous 128° fan, 85-100% hold the fan
+    const faceFront = smoothstep(0.0, 0.15, unboxP);
+    const flapOpen = smoothstep(0.15, 0.30, unboxP);
+    const rise = smoothstep(0.30, 0.50, unboxP);
+    const fanBase = smoothstep(0.50, 0.85, unboxP);
     const fanClose = 1 - smoothstep(0.0, 0.45, u.uToA);
     const fanAmt = fanBase * fanClose;
-    const boxDrop = smoothstep(0.62, 0.96, unboxP);
+    const boxDrop = smoothstep(0.50, 0.72, unboxP);
 
     if (boxGroupRef.current) {
       boxGroupRef.current.position.y = -0.06 - rise * 0.95 - boxDrop * 6.0;
@@ -266,7 +269,7 @@ function JourneyRig({ tier }: { tier: QualityTier }) {
       const yStack = -0.06 + rise * 1.45;
 
       // Fan pivots around a point below the deck; cards lean outward (-angle rotation)
-      const angle = uNorm * 1.12;
+      const angle = uNorm * FAN_HALF_ANGLE;
       const fanX = Math.sin(angle) * 1.2;
       const fanY = -1.12 + Math.cos(angle) * 1.2;
       const fanZ = zStack * 0.35 - (1 - Math.cos(angle)) * 1.6;
@@ -346,13 +349,13 @@ function JourneyRig({ tier }: { tier: QualityTier }) {
     const time = u.reducedMotion ? 0 : state.clock.elapsedTime;
     const idleRx = Math.sin(time * 0.8) * 0.03;
     const idleRy = Math.sin(time * 0.62) * 0.05;
-    const dragWeight = (1 - smoothstep(0.05, 0.45, unboxP)) * (1 - anatomy);
+    const dragWeight = (1 - faceFront) * (1 - anatomy);
 
     const heroRx = 0.26;
     const heroRy = -0.46;
     const heroRz = -0.09;
-    const unboxRx = lerp(0.24, -0.1, fanBase);
-    const unboxRy = lerp(-0.32, -0.04, fanBase);
+    const unboxRx = lerp(0.22, -0.1, fanBase);
+    const unboxRy = lerp(lerp(-0.32, -0.02, faceFront), -0.04, fanBase);
 
     const targetRx = lerp(lerp(heroRx, unboxRx, tHU) + (u.dragRotX + idleRx) * dragWeight, -1.05, anatomy);
     const targetRy = lerp(lerp(heroRy, unboxRy, tHU) + (u.dragRotY + idleRy) * dragWeight, -0.36, anatomy);

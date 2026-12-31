@@ -4,7 +4,7 @@
   /* Monochrome AROUND brand palette */
   --color-paper: #f5f5f3;
   --color-concrete: #e8e8e6;
-  --color-carbon: #080808;
+  --color-carbon: #0a0a0a;
   --color-ink: #171717;
   --color-graphite: #484848;
   --color-silver: #a6a6a6;
@@ -27,7 +27,7 @@
 :root {
   --paper: #f5f5f3;
   --concrete: #e8e8e6;
-  --carbon: #080808;
+  --carbon: #0a0a0a;
   --ink: #171717;
   --graphite: #484848;
   --silver: #a6a6a6;

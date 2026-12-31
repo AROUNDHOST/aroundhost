@@ -20,6 +20,15 @@ export default function HeroSection() {
   };
 
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "mouse" && !dragRef.current.active) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      deckJourney.dragRotY = Math.min(0.22, Math.max(-0.22, deckJourney.dragRotY * 0.75 + nx * 0.08));
+      deckJourney.dragRotX = Math.min(0.14, Math.max(-0.14, deckJourney.dragRotX * 0.75 - ny * 0.06));
+      deckJourney.invalidate?.();
+      return;
+    }
     if (!dragRef.current.active) return;
     const dx = e.clientX - dragRef.current.x;
     const dy = e.clientY - dragRef.current.y;
@@ -37,21 +46,32 @@ export default function HeroSection() {
     }
   };
 
+  const onPointerLeave = () => {
+    if (dragRef.current.active) return;
+    deckJourney.dragRotX = 0;
+    deckJourney.dragRotY = 0;
+    deckJourney.invalidate?.();
+  };
+
   return (
     <section className="relative grid min-h-[calc(100vh-72px)] grid-cols-1 border-b border-stone pt-[72px] md:grid-cols-[1.08fr_0.92fr]">
       <div className="relative z-40 flex min-h-[620px] flex-col justify-between border-r border-stone bg-paper p-8 md:p-12 lg:p-16">
         <motion.div initial={{ opacity: 0, y: 35 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}>
           <h1 className="hero-title">ENGINEERED<br />FOR MOTION.</h1>
           <p className="mt-8 max-w-xl text-[20px] leading-[1.4] text-ink">
-            AROUND EDITION 01 — crushed premium stock. Designed for packet cuts, fans &amp; isolations.
+            AROUND Edition 01: crushed premium stock. Designed for packet cuts, fans &amp; isolations.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <button type="button" onClick={() => addItem(products[0])} className="btn-primary magnetic-button h-14 gap-8 px-6">
               Acquire Edition 01 — {formatPrice(products[0].price, currency)} <ArrowRight size={17} strokeWidth={1.5} />
             </button>
-            <a href="#spec-sheet" className="btn-outline h-14 gap-8 px-6 border-stone text-ink">
+            <a href="#spec-sheet" className="btn-outline h-14 gap-8 px-6 border-stone text-ink max-md:w-full max-md:justify-between">
               Explore spec sheet <ArrowDownRight size={17} strokeWidth={1.5} />
             </a>
+          </div>
+          <div className="mt-10 border-t border-stone pt-6 font-mono text-[12px] uppercase leading-6 tracking-[0.08em] text-graphite">
+            <p>Limited to 2500 decks</p>
+            <p>Free express shipping over $80 — worldwide</p>
           </div>
         </motion.div>
       </div>
@@ -61,6 +81,7 @@ export default function HeroSection() {
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
+        onPointerLeave={onPointerLeave}
         data-testid="hero-deck-stage"
       >
         <MacroFieldCanvas variant="hero" />

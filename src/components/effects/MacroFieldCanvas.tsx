@@ -140,8 +140,8 @@ void main() {
   float deadGrid = (1.0 - bar) * 0.018;
   float grain = (hash21(px + floor(uTime * 8.0)) - 0.5) * 0.025 * lit;
 
-  // Strictly monochrome: carbon #080808 to a restrained silver highlight
-  float lum = mix(0.031, 0.62, clamp((lit + deadGrid) * uIntensity + grain, 0.0, 1.0));
+  // Strictly monochrome: carbon #0A0A0A to a restrained silver highlight
+  float lum = mix(0.039, 0.62, clamp((lit + deadGrid) * uIntensity + grain, 0.0, 1.0));
   gl_FragColor = vec4(vec3(lum), 1.0);
 }
 `;

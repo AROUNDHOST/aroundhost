@@ -73,7 +73,7 @@ export const useCartStore = create<CartState>()(
     (set, get) => ({
       items: [],
       lastOrder: null,
-      currency: "EUR",
+      currency: "USD",
       cartOpen: false,
       setCurrency: (currency) => set({ currency }),
       setCartOpen: (cartOpen) => set({ cartOpen }),
