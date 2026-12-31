@@ -59,7 +59,7 @@ export default function Preloader({ children }: { children: React.ReactNode }) {
           <div ref={leftRef} className="preloader-panel-left absolute inset-y-0 left-0 w-1/2 bg-carbon" />
           <div ref={rightRef} className="preloader-panel-right absolute inset-y-0 right-0 w-1/2 bg-carbon" />
           <div className="relative z-10 m-auto text-center">
-            <p ref={countRef} className="font-display text-6xl font-extrabold tracking-[-.05em] md:text-8xl">000</p>
+            <p ref={countRef} className="heading-sans">000</p>
           </div>
         </div>
       )}

@@ -1,3 +1,21 @@
+function drawSpacedText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  spacing: number,
+  align: CanvasTextAlign = "left",
+) {
+  const widths = Array.from(text).map((char) => ctx.measureText(char).width);
+  const total = widths.reduce((sum, width) => sum + width, 0) + spacing * (text.length - 1);
+  let cursor = align === "center" ? x - total / 2 : align === "right" ? x - total : x;
+  ctx.textAlign = "left";
+  Array.from(text).forEach((char, index) => {
+    ctx.fillText(char, cursor, y);
+    cursor += widths[index] + spacing;
+  });
+}
+
 export function createCardTexture(flip = false): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
   canvas.width = 1024;
@@ -32,10 +50,9 @@ export function createCardTexture(flip = false): HTMLCanvasElement {
 
   ctx.fillStyle = flip ? "#171717" : "#F5F5F3";
   ctx.font = "700 72px sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("AROUND", 512, 690);
-  ctx.font = "700 38px monospace";
-  ctx.fillText("EDITION // 01", 512, 750);
+  drawSpacedText(ctx, "AROUND", 512, 690, 14, "center");
+  ctx.font = "400 38px Georgia, serif";
+  drawSpacedText(ctx, "Edition 01", 512, 750, 4, "center");
   return canvas;
 }
 
@@ -50,26 +67,25 @@ export function createTuckTexture(): HTMLCanvasElement {
   ctx.fillStyle = "#171717";
   ctx.fillRect(0, 0, 1024, 240);
   ctx.fillStyle = "#F5F5F3";
-  ctx.font = "800 116px sans-serif";
-  ctx.fillText("AROUND", 68, 155);
+  ctx.font = "700 116px sans-serif";
+  drawSpacedText(ctx, "AROUND", 68, 155, 22);
   ctx.fillStyle = "#A6A6A6";
   ctx.fillRect(68, 330, 888, 36);
   ctx.strokeStyle = "#171717";
   ctx.lineWidth = 8;
   ctx.strokeRect(68, 430, 888, 760);
   ctx.fillStyle = "#171717";
-  ctx.font = "700 56px monospace";
-  ctx.fillText("KINETIC GEOMETRY", 112, 520);
-  ctx.font = "26px monospace";
-  ctx.fillText("CRUSHED PREMIUM STOCK", 112, 575);
-  ctx.fillText("TRADITIONALLY CUT // EDITION 01", 112, 620);
+  ctx.font = "400 56px Georgia, serif";
+  ctx.fillText("Kinetic geometry", 112, 520);
+  ctx.font = "400 32px Georgia, serif";
+  ctx.fillText("Crushed premium stock", 112, 575);
+  ctx.fillText("Traditionally cut — Edition 01", 112, 625);
   ctx.fillStyle = "#171717";
   for (let y = 1070; y < 1140; y += 18) {
     for (let x = 170; x < 854; x += 14) ctx.fillRect(x, y + ((x / 14) % 2) * 4, 7, 7);
   }
-  ctx.fillStyle = "#171717";
-  ctx.font = "700 42px monospace";
-  ctx.fillText("CUSTOM SEAL // 0001 OF 2500", 68, 1310);
+  ctx.font = "400 34px Georgia, serif";
+  ctx.fillText("Custom seal — 0001 of 2500", 68, 1310);
   return canvas;
 }
 
@@ -126,12 +142,12 @@ export function createTuckFlapTexture(): HTMLCanvasElement {
   ctx.fillStyle = "#171717";
   ctx.fillRect(0, 0, 1024, 120);
   ctx.fillStyle = "#F5F5F3";
-  ctx.font = "800 78px sans-serif";
-  ctx.fillText("AROUND", 56, 90);
+  ctx.font = "700 78px sans-serif";
+  drawSpacedText(ctx, "AROUND", 56, 90, 16);
   ctx.fillStyle = "#A6A6A6";
   ctx.fillRect(56, 160, 912, 24);
   ctx.fillStyle = "#171717";
-  ctx.font = "700 34px monospace";
-  ctx.fillText("EDITION 01 // 52 + 2", 56, 256);
+  ctx.font = "400 34px Georgia, serif";
+  ctx.fillText("Edition 01 — 52 + 2", 56, 256);
   return canvas;
 }

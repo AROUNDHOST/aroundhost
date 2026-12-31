@@ -29,9 +29,9 @@ export default function Navbar() {
   }, [open]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 h-[72px] border-b border-stone bg-paper">
-      <div className="mx-auto flex h-full max-w-[1600px] items-stretch px-4 md:px-8">
-        <Link href="/" className="mr-auto flex items-center font-display text-[28px] font-extrabold uppercase leading-none tracking-[0.28em] md:text-[38px]">
+    <header className="fixed inset-x-0 top-0 z-50 h-[72px] border-b border-stone bg-concrete">
+      <div className="mx-auto flex h-full max-w-[1280px] items-stretch px-4 md:px-8">
+        <Link href="/" className="mr-auto flex items-center font-sans text-[28px] font-bold uppercase leading-none tracking-[0.28em] md:text-[38px]">
           AROUND
         </Link>
         {open && (
@@ -45,7 +45,7 @@ export default function Navbar() {
         <nav
           id="mobile-nav"
           aria-label="Main navigation"
-          className={`${open ? "flex" : "hidden"} absolute left-0 top-[71px] z-10 w-full flex-col border-b border-stone bg-paper md:static md:flex md:w-auto md:flex-row md:border-0`}
+          className={`${open ? "flex" : "hidden"} absolute left-0 top-[71px] z-10 w-full flex-col border-b border-stone bg-concrete md:static md:flex md:w-auto md:flex-row md:border-0`}
         >
           {LINKS.map((item) => (
             <Link key={item} href={`/${item.toLowerCase()}`} onClick={() => setOpen(false)} className="nav-link">
@@ -57,7 +57,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setCurrency(currency === "EUR" ? "USD" : "EUR")}
-            className="flex min-w-12 items-center justify-center border-l border-stone px-2 font-ui text-[11px] font-medium tracking-[-.02em] text-graphite transition-colors hover:text-ink md:min-w-20 md:px-0"
+            className="caption-sans flex min-w-12 items-center justify-center border-l border-stone px-2 text-graphite transition-colors hover:text-ink md:min-w-20 md:px-0"
             aria-label="Switch currency"
           >
             {currency === "EUR" ? "EUR €" : "USD $"}
@@ -69,7 +69,7 @@ export default function Navbar() {
             aria-label={`Open cart with ${count} items`}
           >
             <ShoppingBag size={18} strokeWidth={1.5} />
-            {count > 0 && <span className="absolute right-1.5 top-2 flex h-4 min-w-4 items-center justify-center bg-carbon px-1 font-ui text-[9px] text-paper md:right-2">{count}</span>}
+            {count > 0 && <span className="absolute right-1.5 top-2 flex h-4 min-w-4 items-center justify-center bg-carbon px-1 font-sans text-[10px] font-bold tracking-[-0.02em] text-paper md:right-2">{count}</span>}
           </button>
           <button
             type="button"

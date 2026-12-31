@@ -9,14 +9,14 @@ export type Product = {
 };
 
 export const products: Product[] = [
-  { id: "vtx-01", slug: "edition-01", name: "AROUND EDITION 01", edition: "KINETIC GEOMETRY", price: 16, stock: 142, category: "Deck" },
-  { id: "vtx-6", slug: "half-brick", name: "HALF-BRICK // 6 DECKS", edition: "CUSTOM STICKER PACK", price: 86, stock: 38, category: "Brick" },
-  { id: "vtx-12", slug: "full-brick", name: "FULL BRICK // 12 DECKS", edition: "COLLECTOR BRICK BOX", price: 154, stock: 12, category: "Brick" },
-  { id: "vtx-sheet", slug: "uncut-sheet", name: "UNCUT SHEET", edition: "ARCHIVAL PRINT // 250", price: 24, stock: null, category: "Sheet" },
+  { id: "vtx-01", slug: "edition-01", name: "Around Edition 01", edition: "Kinetic geometry", price: 16, stock: 142, category: "Deck" },
+  { id: "vtx-6", slug: "half-brick", name: "Half-brick, 6 decks", edition: "Custom sticker pack", price: 86, stock: 38, category: "Brick" },
+  { id: "vtx-12", slug: "full-brick", name: "Full brick, 12 decks", edition: "Collector brick box", price: 154, stock: 12, category: "Brick" },
+  { id: "vtx-sheet", slug: "uncut-sheet", name: "Uncut sheet", edition: "Archival print, 250", price: 24, stock: null, category: "Sheet" },
 ];
 
 export const archive = [
-  { name: "PROTOTYPE 00", year: "2022", run: "100 COPIES", color: "#484848" },
-  { name: "MONOGRAPH V1", year: "2023", run: "750 COPIES", color: "#A6A6A6" },
-  { name: "COBALT TEST PRINT", year: "2024", run: "300 COPIES", color: "#E8E8E6" },
+  { name: "Prototype 00", year: "2022", run: "100 copies", color: "#484848" },
+  { name: "Monograph V1", year: "2023", run: "750 copies", color: "#A6A6A6" },
+  { name: "Cobalt test print", year: "2024", run: "300 copies", color: "#E8E8E6" },
 ];

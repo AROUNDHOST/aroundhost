@@ -38,31 +38,32 @@ export default function HeroSection() {
 
   return (
     <section className="relative grid min-h-[calc(100vh-72px)] grid-cols-1 border-b border-stone pt-[72px] md:grid-cols-[1.08fr_0.92fr]">
-      <div className="relative z-40 flex min-h-[620px] flex-col justify-between border-r border-stone bg-paper p-8 md:p-12 lg:p-16">
-        <motion.div initial={{ opacity: 0, y: 35 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}>
-          <h1 className="hero-title">ENGINEERED<br />FOR MOTION.</h1>
+      <div className="relative z-40 flex min-h-[620px] flex-col justify-between border-r border-stone bg-concrete p-8 md:p-12 lg:p-16">
+        <motion.div initial={{ opacity: 0, y: 35 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.8, ease: [0.16, 1, 0.3, 1] }} className="m-auto w-full max-w-xl">
+          <h1 className="hero-title">Engineered for motion.</h1>
           <p className="mt-8 max-w-xl text-[20px] leading-[1.4] text-ink">
-            AROUND EDITION 01 — crushed premium stock. Designed for packet cuts, fans &amp; isolations.
+            AROUND Edition 01 — crushed premium stock. Designed for packet cuts, fans &amp; isolations.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
-            <button type="button" onClick={() => addItem(products[0])} className="btn-primary magnetic-button h-14 gap-8 px-6">
+            <button type="button" onClick={() => addItem(products[0])} className="btn-primary magnetic-button h-14 gap-8 px-8">
               Acquire Edition 01 — {formatPrice(products[0].price, currency)} <ArrowRight size={17} strokeWidth={1.5} />
             </button>
-            <a href="#spec-sheet" className="btn-outline h-14 gap-8 px-6 border-stone text-ink">
+            <a href="#spec-sheet" className="btn-text gap-8">
               Explore spec sheet <ArrowDownRight size={17} strokeWidth={1.5} />
             </a>
           </div>
         </motion.div>
       </div>
       <div
-        className="relative min-h-[480px] cursor-grab touch-pan-y select-none overflow-hidden bg-concrete active:cursor-grabbing md:min-h-0"
+        className="relative min-h-[480px] cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing md:min-h-0"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
         data-testid="hero-deck-stage"
       >
-        <div data-deck-anchor="hero" className="pointer-events-none absolute inset-8 md:inset-14" />
+        <div className="absolute inset-6 rounded-[24px] bg-paper md:inset-10" />
+        <div data-deck-anchor="hero" className="pointer-events-none absolute inset-12 md:inset-16" />
       </div>
     </section>
   );

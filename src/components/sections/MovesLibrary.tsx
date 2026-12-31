@@ -17,12 +17,12 @@ export default function MovesLibrary() {
   const move = cardistryMoves[selected];
 
   return (
-    <section className="pt-[72px]">
+    <section className="bg-concrete pt-[72px]">
       <header className="mx-auto grid min-h-[300px] max-w-[1280px] border-b border-stone px-6 pb-10 md:grid-cols-[1fr_auto] md:items-end md:px-10">
         <div className="pt-8 md:pt-0">
           <h1 className="page-title">Moves<br className="md:hidden" /> in motion.</h1>
         </div>
-        <p className="max-w-xs text-[16px] leading-[1.4] text-graphite md:text-right">
+        <p className="max-w-xs text-[20px] leading-[1.4] text-graphite md:text-right">
           Select a move. Drag the scene to orbit.
         </p>
       </header>
@@ -34,37 +34,37 @@ export default function MovesLibrary() {
           </div>
           <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-5 text-paper md:p-8">
             <div>
-              <p className="font-ui text-[11px] font-medium uppercase tracking-[-.02em] text-silver">{move.difficulty}</p>
-              <h2 className="mt-2 font-display text-3xl font-extrabold uppercase md:text-5xl">{move.name}</h2>
+              <p className="caption-sans text-silver">{move.difficulty}</p>
+              <h2 className="subheading-serif mt-2">{move.name}</h2>
             </div>
             <div className="flex gap-2">
-              <button type="button" onClick={() => setPlaying((value) => !value)} className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/40 font-ui text-paper transition-colors hover:bg-paper hover:text-carbon" aria-label={playing ? "Pause animation" : "Play animation"}>
+              <button type="button" onClick={() => setPlaying((value) => !value)} className="btn-outline h-12 w-12 justify-center border-silver text-paper hover:bg-paper hover:text-carbon" aria-label={playing ? "Pause animation" : "Play animation"}>
                 {playing ? <Pause size={17} /> : <Play size={17} />}
               </button>
-              <button type="button" onClick={() => { setResetKey((value) => value + 1); setPlaying(true); }} className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/40 font-ui text-paper transition-colors hover:bg-paper hover:text-carbon" aria-label="Replay animation">
+              <button type="button" onClick={() => { setResetKey((value) => value + 1); setPlaying(true); }} className="btn-outline h-12 w-12 justify-center border-silver text-paper hover:bg-paper hover:text-carbon" aria-label="Replay animation">
                 <RotateCcw size={17} />
               </button>
             </div>
           </div>
         </div>
 
-        <aside className="mx-auto w-full max-w-[1280px]">
+        <aside className="mx-auto w-full max-w-[1280px] bg-concrete">
           <div className="border-b border-stone p-6 md:p-8">
             <div>
               {cardistryMoves.map((item, index) => (
                 <button type="button" key={item.id} onClick={() => { setSelected(index); setPlaying(true); }} className={`grid w-full grid-cols-[36px_1fr] items-center border-t border-stone py-4 text-left transition-opacity ${selected === index ? "opacity-100" : "opacity-45 hover:opacity-100"}`}>
-                  <span className="font-mono text-[10px] text-graphite">0{index + 1}</span>
-                  <span className="font-display text-lg font-extrabold uppercase">{item.name}</span>
+                  <span className="caption-sans text-graphite">0{index + 1}</span>
+                  <span className="font-sans text-[18px] font-semibold leading-[1.3] tracking-[-0.005em]">{item.name}</span>
                 </button>
               ))}
             </div>
           </div>
           <div className="p-6 md:p-8">
-            <p className="text-[18px] leading-[1.4] text-graphite">{move.description}</p>
+            <p className="text-[20px] leading-[1.4] text-graphite">{move.description}</p>
             <ol className="mt-6">
               {move.steps.map((step, index) => (
-                <li key={step} className="grid grid-cols-[32px_1fr] border-t border-stone py-4 text-[16px] leading-[1.4]">
-                  <span className="font-mono text-[10px] text-graphite">0{index + 1}</span>
+                <li key={step} className="grid grid-cols-[32px_1fr] border-t border-stone py-4 text-[18px] leading-[1.4]">
+                  <span className="caption-sans text-graphite">0{index + 1}</span>
                   <span>{step}</span>
                 </li>
               ))}

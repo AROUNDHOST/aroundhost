@@ -8,24 +8,24 @@ import { clamp01 } from "@/lib/deckJourneyState";
 const STEPS = [
   {
     index: "01",
-    label: "OPEN SEAL",
+    label: "Open seal",
     title: "Break the seal.",
     body: "The tuck flap lifts on its scored hinge. Fifty-four cards wait under compressed paperboard, sealed for a run of 2,500.",
-    metric: "HINGE OPENING // 158°",
+    metric: "Hinge opening 158°",
   },
   {
     index: "02",
-    label: "LIFT CORE",
+    label: "Lift core",
     title: "Lift the core.",
     body: "Crushed premium stock rises out of the tuck box. Traditionally cut edges align into a single coherent block before release.",
-    metric: "STOCK THICKNESS // 0.28MM",
+    metric: "Stock thickness 0.28 mm",
   },
   {
     index: "03",
-    label: "FULL FAN",
+    label: "Full fan",
     title: "Open the fan.",
     body: "Air-cushion embossing traps micro-pockets of air between every card. Fifty-two faces spread into one continuous 128° arc.",
-    metric: "FAN ARC // 128°",
+    metric: "Fan arc 128°",
   },
 ];
 
@@ -64,8 +64,6 @@ export default function UnboxSection() {
       onUpdate: update,
       onRefresh: update,
     });
-    // Also update synchronously on native scroll/resize so step copy and progress
-    // bar never lag a frame behind the visual scroll position.
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
     update();
@@ -80,17 +78,15 @@ export default function UnboxSection() {
   const current = STEPS[step];
 
   return (
-    <section ref={sectionRef} id="unbox" className="relative h-[280vh] bg-paper md:h-[320vh]" aria-label="Unboxing and fan">
-      <div ref={stickyRef} data-unbox-sticky className="sticky top-[72px] flex h-[calc(100vh-72px)] flex-col overflow-hidden bg-paper">
+    <section ref={sectionRef} id="unbox" className="relative h-[280vh] bg-concrete md:h-[320vh]" aria-label="Unboxing and fan">
+      <div ref={stickyRef} data-unbox-sticky className="sticky top-[72px] flex h-[calc(100vh-72px)] flex-col overflow-hidden bg-concrete">
         <div className="relative flex min-h-0 flex-1 flex-col md:grid md:grid-cols-[minmax(0,0.88fr)_minmax(0,1.6fr)_minmax(0,0.88fr)]">
           {/* Left editorial column (desktop) */}
-          <div className="relative z-40 hidden flex-col justify-center border-r border-stone bg-paper p-8 md:order-1 md:flex md:p-10">
+          <div className="relative z-40 hidden flex-col justify-center border-r border-stone bg-concrete p-8 md:order-1 md:flex md:p-10">
             <div key={current.index} className="unbox-copy">
-              <h2 className="font-display text-4xl font-extrabold uppercase leading-[0.95] tracking-[-0.045em] lg:text-5xl">
-                {current.title}
-              </h2>
+              <h2 className="subheading-serif">{current.title}</h2>
               <p className="mt-6 max-w-sm text-[18px] leading-[1.4] text-graphite">{current.body}</p>
-              <p className="mt-8 font-mono text-[10px] uppercase tracking-[0.12em] text-ink">{current.metric}</p>
+              <p className="caption-sans mt-8 text-ink">{current.metric}</p>
             </div>
           </div>
 
@@ -100,37 +96,37 @@ export default function UnboxSection() {
           </div>
 
           {/* Mobile compact caption */}
-          <div className="relative z-40 border-t border-stone bg-paper px-6 py-4 md:hidden">
-            <p className="font-display text-2xl font-extrabold uppercase tracking-[-0.03em]">{current.title}</p>
-            <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.12em] text-graphite">{current.metric}</p>
+          <div className="relative z-40 border-t border-stone bg-concrete px-6 py-4 md:hidden">
+            <h2 className="subheading-serif">{current.title}</h2>
+            <p className="caption-sans mt-2 text-graphite">{current.metric}</p>
           </div>
 
           {/* Right technical column (desktop) */}
-          <div className="relative z-40 hidden flex-col justify-center border-l border-stone bg-paper p-8 md:order-3 md:flex md:p-10">
-            <dl className="space-y-6 font-mono text-xs">
+          <div className="relative z-40 hidden flex-col justify-center border-l border-stone bg-concrete p-8 md:order-3 md:flex md:p-10">
+            <dl className="space-y-6">
               <div className="border-b border-stone pb-4">
-                <dt className="text-[10px] text-graphite">DECK COUNT</dt>
-                <dd className="mt-2 font-display text-3xl font-extrabold">52 + 2</dd>
+                <dt className="caption-sans text-graphite">Deck count</dt>
+                <dd className="technical-note mt-2">52 + 2</dd>
               </div>
               <div className="border-b border-stone pb-4">
-                <dt className="text-[10px] text-graphite">FINISH</dt>
-                <dd className="mt-2 font-display text-xl font-extrabold">AIR-CUSHION</dd>
+                <dt className="caption-sans text-graphite">Finish</dt>
+                <dd className="technical-note mt-2">Air-cushion</dd>
               </div>
               <div className="border-b border-stone pb-4">
-                <dt className="text-[10px] text-graphite">CUT</dt>
-                <dd className="mt-2 font-display text-xl font-extrabold">TRADITIONAL</dd>
+                <dt className="caption-sans text-graphite">Cut</dt>
+                <dd className="technical-note mt-2">Traditional</dd>
               </div>
             </dl>
           </div>
         </div>
 
-        <div className="relative z-40 border-t border-stone bg-paper">
+        <div className="relative z-40 border-t border-stone bg-concrete">
           <div className="h-[2px] w-full origin-left bg-ink" ref={progressRef} style={{ transform: "scaleX(0)" }} />
           <div className="grid grid-cols-3">
             {STEPS.map((s, i) => (
               <div
                 key={s.index}
-                className={`flex items-center gap-3 rounded-b-[8px] px-4 py-3 font-ui text-[11px] font-medium uppercase tracking-[-.02em] transition-colors md:px-8 md:py-4 ${
+                className={`caption-sans flex items-center gap-3 px-4 py-3 transition-colors md:px-8 md:py-4 ${
                   i === step ? "bg-carbon text-paper" : "text-graphite"
                 } ${i < 2 ? "border-r border-stone" : ""}`}
               >
