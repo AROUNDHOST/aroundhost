@@ -33,9 +33,7 @@ export default function HeroSection() {
         <div className="grid min-h-[calc(100svh-72px)] items-center gap-8 py-10 md:py-14 lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:py-12">
           {/* Copy column — above the background and above the fixed 3D canvas */}
           <div data-hero-copy className="relative z-20 flex flex-col justify-center">
-            <p className="mono-label text-ash">AROUND // Edition 01 — Kinetic Geometry</p>
-
-            <h1 className="hero-title mt-5 max-w-[10.5ch] text-paper">ENGINEERED FOR MOTION.</h1>
+            <h1 className="hero-title max-w-[10.5ch] text-paper">ENGINEERED FOR MOTION.</h1>
 
             <p className="mt-6 max-w-md font-serif text-[18px] leading-[1.5] text-paper md:text-[20px]">
               AROUND Edition 01: crushed premium stock. Designed for packet cuts, fans &amp; isolations.
@@ -88,15 +86,6 @@ export default function HeroSection() {
                   live3d ? "opacity-0" : "opacity-100"
                 }`}
               />
-            </div>
-
-            <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.08em] text-ash">
-              <span>Fig. 01 // Tuck box</span>
-              <span>2500 run</span>
-            </div>
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.08em] text-ash">
-              <span>Kinetic Geometry</span>
-              <span>Milano</span>
             </div>
           </div>
         </div>
