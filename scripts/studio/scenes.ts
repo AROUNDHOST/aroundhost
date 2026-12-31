@@ -483,7 +483,7 @@ function createArchiveTextures(kind: "proto" | "monograph" | "mono" | "edition02
   const base = createTuckTextures(aniso);
   const c = makeCanvas(1024, 1434);
   const ctx = c.getContext("2d")!;
-  const { sans, mono, serif } = getFontStacks();
+  const { mono, serif } = getFontStacks();
 
   if (kind === "proto") {
     ctx.fillStyle = "#EAE4D8";

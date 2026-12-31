@@ -19,7 +19,8 @@ export default function Navbar() {
   const setCurrency = useCartStore((state) => state.setCurrency);
   const setCartOpen = useCartStore((state) => state.setCartOpen);
 
-  const [open, setOpen] = useState(false);
+  const [menuState, setMenuState] = useState({ open: false, pathname });
+  const open = menuState.open && menuState.pathname === pathname;
   const progressRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const firstMobileLinkRef = useRef<HTMLAnchorElement>(null);
@@ -53,13 +54,9 @@ export default function Navbar() {
   }, [pathname]);
 
   const closeMenu = useCallback((restoreFocus = false) => {
-    setOpen(false);
+    setMenuState((prev) => (prev.open ? { ...prev, open: false } : prev));
     if (restoreFocus) menuButtonRef.current?.focus({ preventScroll: true });
   }, []);
-
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
 
   useEffect(() => {
     if (!open) return;
@@ -71,7 +68,7 @@ export default function Navbar() {
       }
     };
     const onResize = () => {
-      if (window.innerWidth >= 768) setOpen(false);
+      if (window.innerWidth >= 768) closeMenu();
     };
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("resize", onResize);
@@ -159,7 +156,12 @@ export default function Navbar() {
           <button
             ref={menuButtonRef}
             type="button"
-            onClick={() => setOpen((value) => !value)}
+            onClick={() =>
+              setMenuState((prev) => ({
+                open: !(prev.open && prev.pathname === pathname),
+                pathname,
+              }))
+            }
             className="flex w-12 items-center justify-center border-l border-stone text-ink md:hidden"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}

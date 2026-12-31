@@ -15,6 +15,46 @@ import { ensureArtFonts } from "@/lib/three/textures";
 
 const SPEC_FOV = 32;
 
+function setupSpecEnvironment(gl: THREE.WebGLRenderer, scene: THREE.Scene): { dispose: () => void } {
+  gl.toneMapping = THREE.ACESFilmicToneMapping;
+  gl.toneMappingExposure = 1.15;
+
+  const pmrem = new THREE.PMREMGenerator(gl);
+  const room = new RoomEnvironment();
+  const rt = pmrem.fromScene(room, 0.04);
+  room.dispose();
+
+  scene.environment = rt.texture;
+  scene.environmentIntensity = 0.5;
+
+  return {
+    dispose() {
+      scene.environment = null;
+      rt.dispose();
+      pmrem.dispose();
+    },
+  };
+}
+
+function frameSpecCamera(
+  camera: THREE.Camera,
+  center: THREE.Vector3,
+  s: THREE.Vector3,
+  width: number,
+  height: number,
+) {
+  const cam = camera as THREE.PerspectiveCamera;
+  const aspect = Math.max(1, width) / Math.max(1, height);
+  cam.fov = SPEC_FOV;
+  cam.aspect = aspect;
+  const maxDim = Math.max(s.x, s.y * aspect, s.z * 0.6);
+  const dist = (maxDim / (2 * Math.tan(((SPEC_FOV * Math.PI) / 180) / 2))) * 1.14;
+  cam.position.set(center.x + 0.6, center.y + 1.2, center.z + dist);
+  cam.up.set(0, 1, 0);
+  cam.lookAt(center);
+  cam.updateProjectionMatrix();
+}
+
 type SpecStageProps = {
   active: number;
   onReady: () => void;
@@ -39,22 +79,8 @@ function SpecStage({ active, onReady }: SpecStageProps) {
   }, [active]);
 
   useEffect(() => {
-    gl.toneMapping = THREE.ACESFilmicToneMapping;
-    gl.toneMappingExposure = 1.15;
-
-    const pmrem = new THREE.PMREMGenerator(gl);
-    const room = new RoomEnvironment();
-    const rt = pmrem.fromScene(room, 0.04);
-    room.dispose();
-
-    scene.environment = rt.texture;
-    scene.environmentIntensity = 0.5;
-
-    return () => {
-      scene.environment = null;
-      rt.dispose();
-      pmrem.dispose();
-    };
+    const env = setupSpecEnvironment(gl, scene);
+    return () => env.dispose();
   }, [gl, scene]);
 
   useEffect(() => {
@@ -93,10 +119,6 @@ function SpecStage({ active, onReady }: SpecStageProps) {
   // Frame active model exactly like the studio macro stills (clean cut between specs)
   useLayoutEffect(() => {
     if (!built) return;
-    const cam = camera as THREE.PerspectiveCamera;
-    const w = Math.max(1, size.width);
-    const h = Math.max(1, size.height);
-    const aspect = w / h;
 
     built.models.forEach((m, i) => {
       m.group.visible = i === active;
@@ -106,14 +128,7 @@ function SpecStage({ active, onReady }: SpecStageProps) {
     const s = built.sizes[active];
     if (!center || !s) return;
 
-    cam.fov = SPEC_FOV;
-    cam.aspect = aspect;
-    const maxDim = Math.max(s.x, s.y * aspect, s.z * 0.6);
-    const dist = (maxDim / (2 * Math.tan(((SPEC_FOV * Math.PI) / 180) / 2))) * 1.14;
-    cam.position.set(center.x + 0.6, center.y + 1.2, center.z + dist);
-    cam.up.set(0, 1, 0);
-    cam.lookAt(center);
-    cam.updateProjectionMatrix();
+    frameSpecCamera(camera, center, s, size.width, size.height);
   }, [built, active, size.width, size.height, camera]);
 
   useEffect(() => {

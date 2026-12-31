@@ -645,7 +645,7 @@ export function createLidInnerCanvas(): HTMLCanvasElement {
   const h = 284;
   const canvas = makeCanvas(w, h);
   const ctx = canvas.getContext("2d")!;
-  const { sans, mono } = getFontStacks();
+  const { mono } = getFontStacks();
   ctx.fillStyle = PALETTE.concrete;
   ctx.fillRect(0, 0, w, h);
   ctx.strokeStyle = PALETTE.ink;
@@ -769,7 +769,7 @@ export function createCardBackCanvas(): HTMLCanvasElement {
 
   drawBrandSymbol(ctx, cx, cy - 96, 28, PALETTE.paper);
 
-  const { sans, serif } = getFontStacks();
+  const { serif } = getFontStacks();
   ctx.fillStyle = PALETTE.paper;
   drawTrackedFit(ctx, "AROUND", cx, cy + 8, 8, 320, 62, 800, "sans");
 

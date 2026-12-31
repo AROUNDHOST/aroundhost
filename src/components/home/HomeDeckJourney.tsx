@@ -22,8 +22,8 @@ export default function HomeDeckJourney({ children }: { children: React.ReactNod
   const shared = useRef<DeckJourneyShared>({ p: 0, pinStart: 0 });
   const [listeners] = useState(() => new Set<(p: number) => void>());
   const [webglAssetsReady, setWebglAssetsReady] = useState(false);
-  const [pinned, setPinned] = useState(false);
 
+  const pinned = !reducedMotion && webglSupported === true;
   const live3d = webglSupported === true && !reducedMotion && webglAssetsReady;
 
   const subscribe = useCallback(
@@ -63,22 +63,19 @@ export default function HomeDeckJourney({ children }: { children: React.ReactNod
   useLayoutEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
 
-    if (reducedMotion || webglSupported !== true) {
-      setPinned(false);
+    if (!pinned) {
       shared.current.p = 0;
       shared.current.pinStart = 0;
       notify(0);
       return;
     }
 
+    const sharedState = shared.current;
     const target = document.querySelector<HTMLElement>("[data-unbox-pin]");
-    if (!target) {
-      setPinned(false);
-      return;
-    }
+    if (!target) return;
 
     const ctx = gsap.context(() => {
-      const st = ScrollTrigger.create({
+      ScrollTrigger.create({
         trigger: target,
         pin: true,
         start: "top top",
@@ -98,16 +95,16 @@ export default function HomeDeckJourney({ children }: { children: React.ReactNod
           notify(self.progress);
         },
       });
-      shared.current.p = st.progress;
-      shared.current.pinStart = st.start;
-      setPinned(true);
     }, target);
+
+    ScrollTrigger.refresh();
 
     return () => {
       ctx.revert();
-      setPinned(false);
+      sharedState.p = 0;
+      sharedState.pinStart = 0;
     };
-  }, [reducedMotion, webglSupported, notify, shared]);
+  }, [pinned, notify, shared]);
 
   const value = useMemo<DeckJourneyContextValue>(
     () => ({

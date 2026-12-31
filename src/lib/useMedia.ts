@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 
 function subscribeReducedMotion(onStoreChange: () => void) {
   const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -39,13 +39,9 @@ function detectWebGL(): boolean {
   }
 }
 
-/** Returns null before client detection (SSR shows static image), then true/false. */
-export function useWebGLSupport() {
-  const [supported, setSupported] = useState<boolean | null>(cachedWebGL);
+const noopSubscribe = () => () => {};
 
-  useEffect(() => {
-    setSupported(detectWebGL());
-  }, []);
-
-  return supported;
+/** Returns null on server/first hydration pass (static poster), then true/false on client. */
+export function useWebGLSupport(): boolean | null {
+  return useSyncExternalStore<boolean | null>(noopSubscribe, detectWebGL, () => null);
 }

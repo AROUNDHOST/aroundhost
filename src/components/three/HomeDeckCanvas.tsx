@@ -39,6 +39,41 @@ function disposeGroupMeshes(root: THREE.Object3D) {
   });
 }
 
+function setupHomeStage(
+  gl: THREE.WebGLRenderer,
+  scene: THREE.Scene,
+  camera: THREE.Camera,
+): { dispose: () => void } {
+  gl.toneMapping = THREE.ACESFilmicToneMapping;
+  gl.toneMappingExposure = 1.04;
+  gl.setClearColor(0x000000, 0);
+
+  const pmrem = new THREE.PMREMGenerator(gl);
+  const room = new RoomEnvironment();
+  const rt = pmrem.fromScene(room, 0.04);
+  room.dispose();
+
+  scene.environment = rt.texture;
+  scene.environmentIntensity = 0.62;
+
+  const cam = camera as THREE.PerspectiveCamera;
+  cam.fov = CAMERA_FOV;
+  cam.near = 0.1;
+  cam.far = 120;
+  cam.position.set(0, 0, CAM_Z);
+  cam.up.set(0, 1, 0);
+  cam.lookAt(0, 0, 0);
+  cam.updateProjectionMatrix();
+
+  return {
+    dispose() {
+      scene.environment = null;
+      rt.dispose();
+      pmrem.dispose();
+    },
+  };
+}
+
 function DeckRigScene({ shared, onReady }: HomeDeckCanvasProps) {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
@@ -62,38 +97,11 @@ function DeckRigScene({ shared, onReady }: HomeDeckCanvasProps) {
   const pointerSmooth = useRef({ x: 0, y: 0 });
   const debugRef = useRef<Record<string, number | string>>({});
 
-  // Environment & renderer settings (offline RoomEnvironment — zero network fetches)
+  // Environment, renderer settings and fixed camera (offline RoomEnvironment — zero network fetches)
   useEffect(() => {
-    gl.toneMapping = THREE.ACESFilmicToneMapping;
-    gl.toneMappingExposure = 1.04;
-    gl.setClearColor(0x000000, 0);
-
-    const pmrem = new THREE.PMREMGenerator(gl);
-    const room = new RoomEnvironment();
-    const rt = pmrem.fromScene(room, 0.04);
-    room.dispose();
-
-    scene.environment = rt.texture;
-    scene.environmentIntensity = 0.62;
-
-    return () => {
-      scene.environment = null;
-      rt.dispose();
-      pmrem.dispose();
-    };
-  }, [gl, scene]);
-
-  // Fixed perspective camera looking down -Z; DOM anchors map linearly to world XY at z = 0
-  useEffect(() => {
-    const cam = camera as THREE.PerspectiveCamera;
-    cam.fov = CAMERA_FOV;
-    cam.near = 0.1;
-    cam.far = 120;
-    cam.position.set(0, 0, CAM_Z);
-    cam.up.set(0, 1, 0);
-    cam.lookAt(0, 0, 0);
-    cam.updateProjectionMatrix();
-  }, [camera]);
+    const stage = setupHomeStage(gl, scene, camera);
+    return () => stage.dispose();
+  }, [gl, scene, camera]);
 
   // Build texture-heavy models only after webfonts are ready so canvas art uses brand fonts
   useEffect(() => {

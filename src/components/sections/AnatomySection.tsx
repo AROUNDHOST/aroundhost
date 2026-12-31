@@ -69,7 +69,8 @@ export default function AnatomySection() {
   const webglSupported = useWebGLSupport();
 
   const rowRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const manualLockUntilRef = useRef(0);
+  const manualLockRef = useRef(false);
+  const lockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const useLive3d = webglSupported === true && !reducedMotion;
 
@@ -78,16 +79,27 @@ export default function AnatomySection() {
   }, []);
 
   const onSelect = (index: number) => {
-    manualLockUntilRef.current = Date.now() + 1500;
+    manualLockRef.current = true;
+    if (lockTimerRef.current !== null) clearTimeout(lockTimerRef.current);
+    lockTimerRef.current = setTimeout(() => {
+      manualLockRef.current = false;
+      lockTimerRef.current = null;
+    }, 1500);
     setActive(index);
   };
+
+  useEffect(() => {
+    return () => {
+      if (lockTimerRef.current !== null) clearTimeout(lockTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (Date.now() < manualLockUntilRef.current) return;
+        if (manualLockRef.current) return;
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
           const idx = Number((entry.target as HTMLElement).dataset.specIndex);
