@@ -32,7 +32,7 @@ export default function HeroWebGLBackground() {
   }, [reducedMotion]);
 
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-carbon">
+    <div ref={rootRef} aria-hidden="true" className="pointer-events-none absolute inset-0 bg-carbon">
       {/* Static Poincaré map: default SSR paint and reduced-motion / no-WebGL2 fallback */}
       <div className="absolute inset-0">
         {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -128,17 +128,21 @@ void main() {
   float wall = smoothstep(0.0, 0.055, pos.x) * (1.0 - smoothstep(1.945, 2.0, pos.x))
              * smoothstep(0.0, 0.055, pos.y) * (1.0 - smoothstep(0.945, 1.0, pos.y));
 
-  // Slight dissipation (~4.5 s time constant -> long stretching smoke filaments)
-  float ink = prev * exp(-0.21 * uDt) * mix(0.94, 1.0, wall);
+  // Slight dissipation (~6 s time constant -> long stretching smoke filaments)
+  float ink = prev * exp(-0.16 * uDt) * mix(0.95, 1.0, wall);
 
   // Continuous light injection from slowly drifting sources -> folding filaments
   float t = uTime + 0.5 * uDt;
-  vec2 e1 = vec2(0.48 + 0.24 * sin(0.19 * t), 0.52 + 0.23 * sin(0.15 * t + 1.2));
-  vec2 e2 = vec2(1.52 + 0.24 * sin(0.17 * t + 2.4), 0.48 + 0.23 * cos(0.21 * t + 0.5));
-  vec2 e3 = vec2(1.0 + 0.10 * sin(0.13 * t + 0.7), 0.5 + 0.27 * cos(0.16 * t));
-  float inj = 0.72 * emitter(vUv, e1, 0.026)
-            + 0.72 * emitter(vUv, e2, 0.026)
-            + 0.52 * emitter(vUv, e3, 0.024);
+  vec2 e1 = vec2(0.42 + 0.26 * sin(0.19 * t), 0.52 + 0.26 * sin(0.15 * t + 1.2));
+  vec2 e2 = vec2(1.58 + 0.26 * sin(0.17 * t + 2.4), 0.48 + 0.26 * cos(0.21 * t + 0.5));
+  vec2 e3 = vec2(1.0 + 0.14 * sin(0.13 * t + 0.7), 0.5 + 0.28 * cos(0.16 * t));
+  vec2 e4 = vec2(0.62 + 0.2 * cos(0.14 * t + 0.4), 0.3 + 0.18 * sin(0.21 * t + 2.0));
+  vec2 e5 = vec2(1.38 + 0.2 * cos(0.16 * t + 1.7), 0.7 + 0.18 * sin(0.18 * t + 0.9));
+  float inj = 1.35 * emitter(vUv, e1, 0.058)
+            + 1.35 * emitter(vUv, e2, 0.058)
+            + 0.95 * emitter(vUv, e3, 0.048)
+            + 1.05 * emitter(vUv, e4, 0.05)
+            + 1.05 * emitter(vUv, e5, 0.05);
   ink += inj * uDt;
 
   // Subtle ink pull along mouse vortex ring so stirring is visible even in clear water
@@ -207,8 +211,8 @@ void main() {
   vec2 d = gl_PointCoord * 2.0 - 1.0;
   float r2 = dot(d, d);
   if (r2 > 1.0) discard;
-  float w = exp(-2.6 * r2) * (1.0 - r2);
-  outColor = vec4(vAlpha * w * 1.15, 0.0, 0.0, 0.0);
+  float w = exp(-3.2 * r2) * (1.0 - r2);
+  outColor = vec4(vAlpha * w * 0.55, 0.0, 0.0, 0.0);
 }
 `;
 
@@ -216,6 +220,8 @@ const COMPOSITE_FRAG = `#version 300 es
 precision highp float;
 in vec2 vUv;
 out vec4 outColor;
+
+const float PI = 3.141592653589793;
 
 uniform sampler2D uInk;
 uniform sampler2D uPoincare;
@@ -266,8 +272,8 @@ void main() {
   float inkRaw = texture(uInk, lensUv).r;
   float poinRaw = texture(uPoincare, lensUv).r;
 
-  float smokeLum = (1.0 - exp(-inkRaw * 1.15)) * 0.40;
-  float poinLum = (1.0 - exp(-poinRaw * 1.7)) * 0.88;
+  float smokeLum = (1.0 - exp(-inkRaw * 2.2)) * 0.62;
+  float poinLum = (1.0 - exp(-poinRaw * 3.2)) * 0.95;
 
   // Screen blend smoke + Poincaré, plus crisp thin bubble rims and faint interior lens body
   float lum = smokeLum + poinLum - smokeLum * poinLum;
@@ -351,6 +357,7 @@ function createProgramInfo(
     gl.shaderSource(sh, src);
     gl.compileShader(sh);
     if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      console.warn("DoubleGyre shader compile error:", gl.getShaderInfoLog(sh));
       gl.deleteShader(sh);
       return null;
     }
@@ -378,6 +385,7 @@ function createProgramInfo(
   gl.deleteShader(fs);
 
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    console.warn("DoubleGyre program link error:", gl.getProgramInfoLog(program));
     gl.deleteProgram(program);
     return null;
   }
@@ -563,6 +571,7 @@ function initDoubleGyreScene(deps: EngineDeps): DoubleGyreEngineHandle {
       histData[so + 3] = 1;
     }
     // Upload only group g's separate buffer (its layer of the texture array)
+    const layerView = histData.subarray(g * layerFloats, (g + 1) * layerFloats);
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, histTex);
     gl.texSubImage3D(
       gl.TEXTURE_2D_ARRAY,
@@ -575,8 +584,7 @@ function initDoubleGyreScene(deps: EngineDeps): DoubleGyreEngineHandle {
       1,
       gl.RGBA,
       gl.FLOAT,
-      histData,
-      g * layerFloats,
+      layerView,
     );
   }
 
@@ -830,8 +838,9 @@ function initDoubleGyreScene(deps: EngineDeps): DoubleGyreEngineHandle {
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.clearColor(BG[0] / 255, BG[1] / 255, BG[2] / 255, 1);
 
-    const warmSteps = 30;
-    const warmDt = 0.075;
+    // ~12 s simulated pre-roll so stretched/folded smoke filaments already fill both gyres on frame 1
+    const warmSteps = 120;
+    const warmDt = 0.1;
     for (let i = 0; i < warmSteps; i++) {
       renderInkStep(warmDt, -warmSteps * warmDt + i * warmDt, 0);
     }
@@ -860,12 +869,12 @@ function initDoubleGyreScene(deps: EngineDeps): DoubleGyreEngineHandle {
 
   function updateRects(): void {
     const rootRect = root.getBoundingClientRect();
-    const parent = root.parentElement;
+    const scope: ParentNode = root.closest("section") ?? root.parentElement ?? root;
     const copyEl =
-      parent?.querySelector<HTMLElement>("[data-hero-copy]") ??
-      parent?.querySelector<HTMLElement>("h1")?.closest<HTMLElement>("div") ??
+      scope.querySelector<HTMLElement>("[data-hero-copy]") ??
+      scope.querySelector<HTMLElement>("h1")?.closest<HTMLElement>("div") ??
       null;
-    const boxEl = parent?.querySelector<HTMLElement>('[data-deck-anchor="hero"]') ?? null;
+    const boxEl = scope.querySelector<HTMLElement>('[data-deck-anchor="hero"]') ?? null;
 
     const isNarrow = rootRect.width < 1024;
     textRect = measureRectUV(
@@ -990,7 +999,7 @@ function initDoubleGyreScene(deps: EngineDeps): DoubleGyreEngineHandle {
     gl.uniform1i(poincareProg.uniforms.uHist, 0);
     gl.uniform1i(poincareProg.uniforms.uPerGroup, perGroup);
     gl.uniform1f(poincareProg.uniforms.uTime, simTime);
-    gl.uniform1f(poincareProg.uniforms.uPointSize, Math.max(1.2, 4.4 * (simH / cssH)));
+    gl.uniform1f(poincareProg.uniforms.uPointSize, Math.max(2.0, 9.0 * (simH / cssH)));
     gl.bindVertexArray(vao);
     gl.drawArrays(gl.POINTS, 0, particleCount * HISTORY_PERIODS);
     gl.disable(gl.BLEND);
