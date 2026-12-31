@@ -11,8 +11,8 @@ export default function Footer() {
     <footer className="bg-carbon text-paper">
       <div className="mx-auto grid max-w-[1280px] gap-12 px-6 py-16 md:grid-cols-[1.4fr_1fr_1fr] md:px-10 md:py-24">
         <div>
-          <p className="font-display text-5xl font-extrabold uppercase leading-none tracking-[-0.065em] md:text-6xl">AROUND</p>
-          <p className="mt-5 max-w-sm text-base leading-[1.4] text-silver">Engineered playing cards for cardistry. Edition 01, Milan.</p>
+          <p className="font-display text-4xl font-extrabold uppercase leading-none tracking-[0.25em] md:text-5xl">AROUND</p>
+          <p className="mt-5 max-w-sm text-base leading-[1.4] text-silver">Engineered playing cards for cardistry.</p>
         </div>
         <div>
           <p className="font-ui text-[11px] font-semibold uppercase tracking-[-.02em] text-paper">Navigation</p>
@@ -25,9 +25,8 @@ export default function Footer() {
           </nav>
         </div>
         <div className="md:text-right">
-          <p className="font-ui text-[11px] font-semibold uppercase tracking-[-.02em] text-paper">Studio</p>
-          <p className="mt-4 font-ui text-[12px] leading-6 text-silver">45.4642° N // 9.1900° E<br />Milan, Italy</p>
-          <p className="mt-8 font-ui text-[11px] text-silver">© 2026 AROUND — All rights reserved</p>
+          <p className="font-ui text-[12px] leading-6 text-silver">Milan, Italy</p>
+          <p className="mt-8 font-ui text-[11px] text-silver">© 2026 AROUND</p>
         </div>
       </div>
     </footer>

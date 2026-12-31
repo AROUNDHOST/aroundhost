@@ -82,26 +82,16 @@ export default function UnboxSection() {
   return (
     <section ref={sectionRef} id="unbox" className="relative h-[280vh] bg-paper md:h-[320vh]" aria-label="Unboxing and fan">
       <div ref={stickyRef} data-unbox-sticky className="sticky top-[72px] flex h-[calc(100vh-72px)] flex-col overflow-hidden bg-paper">
-        <div className="relative z-40 flex items-center justify-between border-b border-stone bg-paper px-6 py-4 md:px-10">
-          <p className="technical-label text-graphite">
-            <span className="mr-2 inline-block h-1.5 w-1.5 bg-ink" /> AROUND // EDITION 01
-          </p>
-          <p className="technical-label text-graphite" data-unbox-step-label>{current.index} / 03 — {current.label}</p>
-        </div>
-
         <div className="relative flex min-h-0 flex-1 flex-col md:grid md:grid-cols-[minmax(0,0.88fr)_minmax(0,1.6fr)_minmax(0,0.88fr)]">
           {/* Left editorial column (desktop) */}
-          <div className="relative z-40 hidden flex-col justify-between border-r border-stone bg-paper p-8 md:order-1 md:flex md:p-10">
-            <p className="technical-label text-graphite">SEQUENCE // {current.index}</p>
-            <div key={current.index} className="unbox-copy py-8">
-              <p className="font-ui text-[11px] font-semibold uppercase tracking-[-.02em] text-graphite">STEP {current.index}</p>
-              <h2 className="mt-4 font-display text-4xl font-extrabold uppercase leading-[0.95] tracking-[-0.045em] lg:text-5xl">
+          <div className="relative z-40 hidden flex-col justify-center border-r border-stone bg-paper p-8 md:order-1 md:flex md:p-10">
+            <div key={current.index} className="unbox-copy">
+              <h2 className="font-display text-4xl font-extrabold uppercase leading-[0.95] tracking-[-0.045em] lg:text-5xl">
                 {current.title}
               </h2>
               <p className="mt-6 max-w-sm text-[18px] leading-[1.4] text-graphite">{current.body}</p>
               <p className="mt-8 font-mono text-[10px] uppercase tracking-[0.12em] text-ink">{current.metric}</p>
             </div>
-            <p className="technical-label text-graphite">SCROLL ↓</p>
           </div>
 
           {/* Single 3D deck stage */}
@@ -116,8 +106,7 @@ export default function UnboxSection() {
           </div>
 
           {/* Right technical column (desktop) */}
-          <div className="relative z-40 hidden flex-col justify-between border-l border-stone bg-paper p-8 md:order-3 md:flex md:p-10">
-            <p className="technical-label text-graphite">SPECIFICATION</p>
+          <div className="relative z-40 hidden flex-col justify-center border-l border-stone bg-paper p-8 md:order-3 md:flex md:p-10">
             <dl className="space-y-6 font-mono text-xs">
               <div className="border-b border-stone pb-4">
                 <dt className="text-[10px] text-graphite">DECK COUNT</dt>
@@ -132,7 +121,6 @@ export default function UnboxSection() {
                 <dd className="mt-2 font-display text-xl font-extrabold">TRADITIONAL</dd>
               </div>
             </dl>
-            <p className="technical-label text-graphite">1.32 × 1.86 IN</p>
           </div>
         </div>
 

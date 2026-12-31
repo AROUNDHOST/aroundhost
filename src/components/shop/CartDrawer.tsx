@@ -97,13 +97,12 @@ export default function CartDrawer() {
             transition={{ duration: 0.45, ease: [0.76, 0, 0.24, 1] }}
           >
             <div className="flex h-[72px] shrink-0 items-center border-b border-stone px-6">
-              <h2 id="cart-drawer-title" className="font-display text-xl font-extrabold uppercase">CART // {items.reduce((sum, item) => sum + item.quantity, 0).toString().padStart(2, "0")}</h2>
+              <h2 id="cart-drawer-title" className="font-display text-xl font-extrabold uppercase tracking-[0.14em]">Cart</h2>
               <button ref={closeButtonRef} type="button" onClick={close} className="ml-auto p-1" aria-label="Close cart"><X strokeWidth={1.5} /></button>
             </div>
             {status === "complete" ? (
               <div className="m-auto max-w-sm p-8 text-center">
-                <p className="technical-label text-graphite">DEMO ORDER CREATED</p>
-                <h3 className="mt-5 font-display text-5xl font-extrabold">#{orderId}</h3>
+                <h3 className="font-display text-5xl font-extrabold">#{orderId}</h3>
                 <p className="mt-5 text-[18px] leading-[1.4] text-graphite">No payment was processed. Your demo order is saved in this browser.</p>
                 <Link href="/checkout" onClick={close} className="btn-primary mt-8 h-14 w-full justify-center">View confirmation</Link>
               </div>

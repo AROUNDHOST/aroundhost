@@ -55,13 +55,6 @@ a { text-underline-offset: 3px; }
 ::-webkit-scrollbar-track { background: var(--paper); }
 ::-webkit-scrollbar-thumb { background: var(--ink); border: 2px solid var(--paper); }
 
-.technical-label {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  line-height: 1.2;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
 .nav-link {
   display: flex;
   align-items: center;
@@ -143,9 +136,6 @@ a { text-underline-offset: 3px; }
   border: 1px solid var(--stone);
   border-radius: var(--radius-card);
 }
-
-.marquee-track { width: max-content; animation: marquee 24s linear infinite; }
-@keyframes marquee { to { transform: translateX(-50%); } }
 
 .card-art {
   display: grid;

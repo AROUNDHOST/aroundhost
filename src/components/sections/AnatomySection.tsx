@@ -77,7 +77,6 @@ export default function AnatomySection() {
         </div>
       </div>
       <div className="relative z-40 flex flex-col justify-center bg-carbon p-6 md:p-12">
-        <p className="technical-label text-silver">ANATOMY // 01—04</p>
         {layers.map((layer, index) => (
           <button type="button" key={layer[0]} onClick={() => { setActive(index); deckJourney.anatomyActive = index; deckJourney.invalidate?.(); }} className={`grid grid-cols-[44px_1fr] border-b border-white/15 py-5 text-left transition-opacity ${index === active ? "opacity-100" : "opacity-35"}`}>
             <span className="font-mono text-xs text-silver">{layer[0]}</span>

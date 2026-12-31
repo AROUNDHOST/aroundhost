@@ -24,7 +24,7 @@ export default function ShopPage() {
     <section className="pt-[72px]">
       <div className="mx-auto max-w-[1280px] px-6 md:px-10">
         <div className="flex min-h-56 flex-col justify-between gap-8 border-b border-stone pb-8 md:flex-row md:items-end">
-          <div><p className="technical-label text-graphite">AROUND // EDITION 01</p><h1 className="page-title mt-4">Shop</h1></div>
+          <h1 className="page-title">Shop</h1>
           <div className="flex flex-wrap gap-6 md:gap-8">
             {filters.map((item) => <button type="button" key={item.label} aria-pressed={filter === item.label} onClick={() => setFilter(item.label)} className={`border-b pb-2 font-ui text-[11px] font-medium uppercase tracking-[-.02em] transition-colors ${filter === item.label ? "border-ink text-ink" : "border-transparent text-graphite hover:text-ink"}`}>{item.label}</button>)}
           </div>

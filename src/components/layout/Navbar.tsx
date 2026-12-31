@@ -31,7 +31,7 @@ export default function Navbar() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 h-[72px] border-b border-stone bg-paper">
       <div className="mx-auto flex h-full max-w-[1600px] items-stretch px-4 md:px-8">
-        <Link href="/" className="mr-auto flex items-center font-display text-[34px] font-extrabold leading-none tracking-[-0.065em] md:text-[46px]">
+        <Link href="/" className="mr-auto flex items-center font-display text-[28px] font-extrabold uppercase leading-none tracking-[0.28em] md:text-[38px]">
           AROUND
         </Link>
         {open && (
