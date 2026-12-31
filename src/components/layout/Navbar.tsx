@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { ArrowUpRight, Menu, ShoppingBag, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useCartStore } from "@/store/useCartStore";
+import NavbarBrand from "@/components/layout/NavbarBrand";
 
 const LINKS = [
   { label: "Shop", href: "/shop" },
@@ -85,20 +86,7 @@ export default function Navbar() {
     <header className="fixed inset-x-0 top-0 z-50 h-[72px] border-b border-stone bg-paper">
       <div className="mx-auto flex h-full max-w-[1600px] items-stretch px-4 md:px-8">
         <div className="mr-auto flex items-center">
-          <Link href="/" className="group/brand flex items-center gap-2.5 text-ink" aria-label="AROUND — home">
-            <span className="nav-wordmark text-[20px] min-[400px]:text-[24px] md:text-[28px]">AROUND</span>
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 20 20"
-              fill="none"
-              aria-hidden="true"
-              className="shrink-0 transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover/brand:rotate-180"
-            >
-              <circle cx="10" cy="10" r="7.5" stroke="currentColor" strokeWidth="1.4" />
-              <circle cx="10" cy="10" r="2" fill="currentColor" />
-            </svg>
-          </Link>
+          <NavbarBrand />
         </div>
 
         <nav aria-label="Main navigation" className="hidden items-stretch md:flex">
