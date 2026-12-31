@@ -7,6 +7,7 @@ import { products } from "@/data/products";
 import { motion } from "motion/react";
 import { formatPrice } from "@/lib/utils";
 import { deckJourney } from "@/lib/deckJourneyState";
+import MacroFieldCanvas from "@/components/effects/MacroFieldCanvas";
 
 export default function HeroSection() {
   const { addItem, currency } = useCartStore();
@@ -55,13 +56,14 @@ export default function HeroSection() {
         </motion.div>
       </div>
       <div
-        className="relative min-h-[480px] cursor-grab touch-pan-y select-none overflow-hidden bg-concrete active:cursor-grabbing md:min-h-0"
+        className="relative min-h-[480px] cursor-grab touch-pan-y select-none overflow-hidden bg-carbon active:cursor-grabbing md:min-h-0"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
         data-testid="hero-deck-stage"
       >
+        <MacroFieldCanvas variant="hero" />
         <div data-deck-anchor="hero" className="pointer-events-none absolute inset-8 md:inset-14" />
       </div>
     </section>

@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { deckJourney } from "@/lib/deckJourneyState";
+import MacroFieldCanvas from "@/components/effects/MacroFieldCanvas";
 
 // GSAP pin wraps the section in a pin-spacer, so its cleanup must run before
 // React unmounts the DOM nodes (otherwise removeChild throws NotFoundError).
@@ -68,6 +69,7 @@ export default function AnatomySection() {
   return (
     <section ref={section} id="spec-sheet" data-active-layer={active} className="relative grid bg-carbon text-paper md:min-h-screen md:grid-cols-2">
       <div className="relative flex items-center justify-center overflow-hidden border-b border-white/15 p-6 md:border-b-0 md:border-r md:p-10">
+        <MacroFieldCanvas variant="anatomy" />
         <div data-deck-anchor="anatomy" className="relative flex h-[340px] w-[280px] items-center justify-center sm:h-[420px] sm:w-[300px] md:h-[460px] md:w-[380px]">
           <div className="anatomy-2d-fallback relative h-full w-full">
             {layers.map((layer, index) => (
