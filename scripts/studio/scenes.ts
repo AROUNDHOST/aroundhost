@@ -1,7 +1,10 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { OBB } from "three/addons/math/OBB.js";
 import {
+  CARD_W,
   CARD_H,
+  CARD_T,
   BOX_D,
   BOX_H,
   BOX_W,
@@ -11,7 +14,6 @@ import {
   createTuckBox,
   createTuckTextures,
   lerp,
-  smoothstep,
   type DeckMaterialsSet,
   type TuckBoxRig,
 } from "../../src/lib/three/models";
@@ -41,6 +43,7 @@ import {
 } from "../../src/lib/three/movesChoreo";
 
 const PAPER = PALETTE.paper;
+const STUDIO_GREY = "#E3E3DF";
 const CARBON = PALETTE.carbon;
 
 function makeCanvas(w: number, h: number) {
@@ -711,7 +714,7 @@ export function renderStillDataUrl(id: string): string {
     const stage = createStage({
       width: w,
       height: h,
-      bg: PAPER,
+      bg: STUDIO_GREY,
       groundY: null,
       camPos: [1.5, 1.2, 6.2],
       target: [0, 0.1, 0],
@@ -740,7 +743,7 @@ export function renderStillDataUrl(id: string): string {
     const stage = createStage({
       width: w,
       height: h,
-      bg: PAPER,
+      bg: STUDIO_GREY,
       groundY: null,
       camPos: [0.4, 0.6, 5.6],
       target: [0, -0.06, 0],
@@ -759,7 +762,7 @@ export function renderStillDataUrl(id: string): string {
       const stage = createStage({
         width: w,
         height: h,
-        bg: PAPER,
+        bg: STUDIO_GREY,
         groundY: -1.28,
         camPos: [-0.55, 2.0, 8.8],
         target: [-0.72, -0.12, 0],
@@ -776,17 +779,18 @@ export function renderStillDataUrl(id: string): string {
       return stage.renderer.domElement.toDataURL("image/png");
     }
 
+    const isOpenStill = id === "edition-01-open";
     const stage = createStage({
       width: w,
       height: h,
-      bg: PAPER,
-      groundY: 0,
+      bg: isOpenStill ? STUDIO_GREY : PAPER,
+      groundY: isOpenStill ? -0.98 : 0,
       camPos: [0.55, 1.85, 4.95],
       target: [0, 0.98, 0],
       fov: 30,
     });
 
-    if (id === "edition-01-open") {
+    if (isOpenStill) {
       const rig = buildUnboxRigStage(stage.scene, 0.42, aniso);
       rig.setStaticPose(0.42);
       rig.root.rotation.set(0, -0.32, 0);
@@ -843,8 +847,8 @@ export function renderStillDataUrl(id: string): string {
       stickers.position.set(2.55, 0, 0.85);
       stickers.rotation.y = -0.28;
       g.add(a.group, b.group, stickers);
-      stage.camera.position.set(3.2, 4.6, 8.2);
-      stage.camera.lookAt(0.85, 0.65, 0.2);
+      stage.camera.position.set(4.0, 5.8, 10.6);
+      stage.camera.lookAt(1.1, 0.65, 0.25);
     } else if (id === "half-brick-open") {
       // 6 decks lying flat in a clean 3×2 grid on the studio floor (zero overlaps) + sticker pack in front
       for (let i = 0; i < 6; i++) {
@@ -858,8 +862,8 @@ export function renderStillDataUrl(id: string): string {
       stickers.position.set(-0.3, 0, 3.85);
       stickers.rotation.y = -0.08;
       g.add(stickers);
-      stage.camera.position.set(0.9, 10.2, 10.4);
-      stage.camera.lookAt(0.05, 0.05, 1.35);
+      stage.camera.position.set(1.0, 11.6, 11.8);
+      stage.camera.lookAt(0.05, 0.05, 1.65);
     } else {
       // Back row: 3 standing upright; Front: 2 lying flat stacked + 1 standing + sticker pack
       const xs = [-1.55, -0.05, 1.45];
@@ -884,8 +888,8 @@ export function renderStillDataUrl(id: string): string {
       g.add(stickers);
 
       if (id === "half-brick-angle") {
-        stage.camera.position.set(-7.4, 6.8, 11.4);
-        stage.camera.lookAt(0.4, 0.65, 0.1);
+        stage.camera.position.set(-8.2, 7.4, 12.8);
+        stage.camera.lookAt(0.65, 0.65, 0.1);
       }
     }
     stage.scene.add(g);
@@ -914,20 +918,20 @@ export function renderStillDataUrl(id: string): string {
       const b = createSealedTuck(aniso);
       placeStandingTuck(b, 2.95, 1.6, 0.25, 0);
       stage.scene.add(a.group, b.group);
-      stage.camera.position.set(4.6, 5.0, 11.2);
-      stage.camera.lookAt(0.75, 0.95, 0.1);
+      stage.camera.position.set(5.6, 6.2, 13.4);
+      stage.camera.lookAt(0.65, 0.95, 0.1);
     } else if (id === "full-brick-angle") {
-      stage.camera.position.set(-5.4, 5.6, 10.8);
-      stage.camera.lookAt(0, 1.0, 0);
+      stage.camera.position.set(-6.4, 6.6, 13.0);
+      stage.camera.lookAt(-0.1, 0.95, 0);
     } else if (id === "full-brick-open") {
-      stage.camera.position.set(3.4, 5.4, 9.6);
+      stage.camera.position.set(4.0, 6.3, 11.8);
       stage.camera.lookAt(0, 1.05, -0.55);
     } else if (id === "full-brick-detail") {
       const a = createSealedTuck(aniso);
-      placeStandingTuck(a, -3.55, 0.85, 0.42, 0);
+      placeStandingTuck(a, -3.35, 0.85, 0.42, 0);
       stage.scene.add(a.group);
-      stage.camera.position.set(-4.4, 3.7, 7.8);
-      stage.camera.lookAt(-0.2, 1.05, -0.35);
+      stage.camera.position.set(-5.6, 4.9, 10.6);
+      stage.camera.lookAt(-0.25, 1.05, -0.35);
     }
     addContactShadow(stage.scene, 0, 0.004, -0.5, 11, 8, 0.6, stage.shadowTex);
     stage.render();
@@ -963,7 +967,7 @@ export function renderStillDataUrl(id: string): string {
     deck.group.position.set(1.08, 0, 0.85);
     deck.commit();
     stage.scene.add(deck.group);
-    stage.camera.position.set(0.6, 2.2, 5.9);
+    stage.camera.position.set(0.75, 2.45, 6.8);
     stage.camera.lookAt(0.32, 0.92, 0.15);
   }
   addContactShadow(stage.scene, 0, 0.004, 0.1, 3.6, 1.8, 0.85, stage.shadowTex);
@@ -1006,39 +1010,44 @@ function buildUnboxRigStage(scene: THREE.Scene, p: number, aniso: number): Unbox
       const bry = boxOverride ? boxOverride.boxRotY : pose.boxRotY;
       const brz = boxOverride ? boxOverride.boxRotZ : pose.boxRotZ;
 
-      // Frame offset: center between box (at bottom) and deck/fan (higher up)
-      boxHolder.position.set(bx, by - 0.06, bz);
+      boxHolder.position.set(bx, by, bz);
       boxHolder.rotation.set(0, bry, brz);
       tuck.setOpen(pose.flapOpen);
       applyUnboxPoseToDeck(pose, deck);
-      // When fan is open, fan bounds midY ~ -0.06 and seated deck center is around cardsCenterY:
-      // shift whole rig so subject sits centered around y=0.15
-      const subjectMidY = lerp(pose.boxY * 0.4, 0.12, pose.fanAmt);
-      root.position.set(0, -subjectMidY * 0.65, 0);
-      root.rotation.set(-0.06, 0, 0);
-
+      root.position.set(0, 0, 0);
+      root.rotation.set(0, 0, 0);
     },
   };
   rig.setStaticPose(p);
   return rig;
 }
 
-/* ------------------------------ Mannequin studio hands for Moves ------------------------------ */
+/* ------------------------------ Matte mannequin fingers (tip-driven placement) ------------------------------ */
 
-function createFinger(radius: number, length: number, color = "#2C2C2A") {
-  const group = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.58, metalness: 0.05 });
+type FingerRig = THREE.Group & { userData: { reach: number } };
+
+function createFingerRig(radius: number, length: number, color = "#2A2A28"): FingerRig {
+  const group = new THREE.Group() as FingerRig;
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.04 });
   const geo = new THREE.CapsuleGeometry(radius, length, 12, 24);
   const mesh = new THREE.Mesh(geo, mat);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
-  // Put tip (top of capsule) near origin for easy positioning
-  mesh.position.y = -(length / 2 + radius);
+  const reach = length + radius;
+  mesh.position.y = -reach / 2;
   group.add(mesh);
-  const tip = new THREE.Mesh(new THREE.SphereGeometry(radius * 0.96, 20, 16), mat);
-  tip.position.y = -length - radius;
-  group.add(tip);
+  group.userData = { reach };
   return group;
+}
+
+const FINGER_DOWN = new THREE.Vector3(0, -1, 0);
+
+/** Positions finger so its fingertip lands exactly at tipTarget, pointing along dir (knuckle -> tip). */
+function placeFingerTip(finger: FingerRig, tipTarget: THREE.Vector3, dir: THREE.Vector3) {
+  const d = dir.clone().normalize();
+  finger.quaternion.setFromUnitVectors(FINGER_DOWN, d);
+  finger.position.copy(tipTarget).addScaledVector(d, -finger.userData.reach);
+  finger.updateMatrixWorld(true);
 }
 
 /* ------------------------------ Moves & product video frame generators ------------------------------ */
@@ -1079,13 +1088,13 @@ export function renderHalftoneCracksDataUrl(w = 1600, h = 1600): string {
   return c.toDataURL("image/png");
 }
 
-/** Smooth 0->1->0 envelope with holds at 0 and 1; exact 0 at t=0 and t=1 for seamless loops. */
-function envWindow(t: number, tOpen0: number, tOpen1: number, tClose0: number, tClose1: number) {
-  return smoothstep(tOpen0, tOpen1, t) * (1 - smoothstep(tClose0, tClose1, t));
-}
-
 type CachedVideoRig = {
   kind: VideoKind;
+  width: number;
+  height: number;
+  scene: THREE.Scene;
+  camera: THREE.PerspectiveCamera;
+  cardBodies: THREE.InstancedMesh[];
   dispose: () => void;
   renderFrame: (t: number) => void;
 };
@@ -1093,7 +1102,12 @@ type CachedVideoRig = {
 let activeVideoRig: CachedVideoRig | null = null;
 
 export function prepareVideo(kind: VideoKind, width: number, height: number) {
-  if (!activeVideoRig || activeVideoRig.kind !== kind) {
+  if (
+    !activeVideoRig ||
+    activeVideoRig.kind !== kind ||
+    activeVideoRig.width !== width ||
+    activeVideoRig.height !== height
+  ) {
     if (activeVideoRig) activeVideoRig.dispose();
     activeVideoRig = createVideoRig(kind, width, height);
   }
@@ -1102,7 +1116,12 @@ export function prepareVideo(kind: VideoKind, width: number, height: number) {
 }
 
 export function renderVideoFrameAt(kind: VideoKind, t: number, width: number, height: number): string {
-  if (!activeVideoRig || activeVideoRig.kind !== kind) {
+  if (
+    !activeVideoRig ||
+    activeVideoRig.kind !== kind ||
+    activeVideoRig.width !== width ||
+    activeVideoRig.height !== height
+  ) {
     if (activeVideoRig) activeVideoRig.dispose();
     activeVideoRig = createVideoRig(kind, width, height);
   }
@@ -1112,6 +1131,41 @@ export function renderVideoFrameAt(kind: VideoKind, t: number, width: number, he
   return env.renderer.domElement.toDataURL("image/jpeg", 0.94);
 }
 
+/** Checks card-vs-card OBB intersection on the actual live Three.js scene for video kind at t ∈ [0,1]. */
+export function verifyVideoCardsOBB(kind: VideoKind, t: number, width = 960, height = 540) {
+  if (!activeVideoRig || activeVideoRig.kind !== kind || activeVideoRig.width !== width || activeVideoRig.height !== height) {
+    if (activeVideoRig) activeVideoRig.dispose();
+    activeVideoRig = createVideoRig(kind, width, height);
+  }
+  activeVideoRig.renderFrame(t);
+  activeVideoRig.scene.updateMatrixWorld(true);
+  const half = new THREE.Vector3(CARD_W / 2, CARD_H / 2, CARD_T / 2);
+  const boxes: OBB[] = [];
+  const m = new THREE.Matrix4();
+  const full = new THREE.Matrix4();
+  for (const body of activeVideoRig.cardBodies) {
+    for (let i = 0; i < body.count; i++) {
+      body.getMatrixAt(i, m);
+      full.multiplyMatrices(body.matrixWorld, m);
+      boxes.push(new OBB(new THREE.Vector3(), half.clone()).applyMatrix4(full));
+    }
+  }
+  let intersections = 0;
+  for (let i = 0; i < boxes.length; i++) {
+    for (let j = i + 1; j < boxes.length; j++) {
+      if (boxes[i].intersectsOBB(boxes[j], 1e-9)) intersections++;
+    }
+  }
+  return { kind, t, cardCount: boxes.length, intersections };
+}
+
+function layoutFlatPacket(deck: DeckMaterialsSet, count: number) {
+  for (let i = 0; i < count; i++) {
+    deck.setCardLocal(i, 0, 0, (i - (count - 1) / 2) * PACKET_PITCH, 0, 0, 0);
+  }
+  deck.commit();
+}
+
 function createVideoRig(kind: VideoKind, width: number, height: number): CachedVideoRig {
   const aniso = getStudioEnv().maxAniso;
 
@@ -1119,10 +1173,10 @@ function createVideoRig(kind: VideoKind, width: number, height: number): CachedV
     const stage = createStage({
       width,
       height,
-      bg: PAPER,
-      groundY: -2.25,
-      camPos: [0, 1.5, 11.6],
-      target: [0, 0.1, 0],
+      bg: STUDIO_GREY,
+      groundY: null,
+      camPos: [0.6, 0.8, 5.2],
+      target: [0, 0, 0],
       fov: 33,
     });
     const root = new THREE.Group();
@@ -1133,49 +1187,48 @@ function createVideoRig(kind: VideoKind, width: number, height: number): CachedV
     root.add(boxHolder);
     const deck = createDeckCards({ anisotropy: aniso, shadow: true });
     root.add(deck.group);
-    const contact = addContactShadow(stage.scene, 0, -2.245, 0.3, 4.5, 2.4, 0.6, getStudioEnv().shadowTex);
 
     return {
       kind,
+      width,
+      height,
+      scene: stage.scene,
+      camera: stage.camera,
+      cardBodies: [deck.bodyMesh],
       dispose() {
         deck.dispose();
         tuck.dispose();
       },
       renderFrame(t) {
-        // Loop choreography: closed hold -> flap open -> draw -> 128° fan hold -> reverse close -> sealed
-        // Forward progress p goes 0 -> 1 -> 0 over t ∈ [0,1]
-        const fwd = smoothstep(0.02, 0.36, t) * (1 - smoothstep(0.64, 0.98, t));
-        const p = fwd;
+        const u = ((t % 1) + 1) % 1;
+        const p = window01(u, 0.02, 0.34, 0.66, 0.98);
         const pose = computeUnboxPose(p);
-        root.rotation.y = (1 - pose.faceFront) * (-0.52 + Math.sin(t * Math.PI * 2) * 0.18);
-        root.rotation.x = -0.05;
+        root.rotation.set(-0.05, (1 - pose.faceFront) * -0.52, 0);
 
-        boxHolder.position.set(pose.boxX, pose.boxY - 0.06, pose.boxZ);
+        boxHolder.position.set(pose.boxX, pose.boxY, pose.boxZ);
         boxHolder.rotation.set(0, pose.boxRotY, pose.boxRotZ);
         tuck.setOpen(pose.flapOpen);
         applyUnboxPoseToDeck(pose, deck);
 
-        // Vertical framing blends between box center (y≈-0.06) and fan center (y≈0.05)
-        const subjectCenterY = lerp(pose.boxY - 0.02, -0.05, pose.fanAmt);
-        root.position.y = -subjectCenterY * 0.85;
-
-        contact.position.x = root.position.x;
-        const s = lerp(1.0, 1.35, pose.fanAmt);
-        contact.scale.set(s, 1, 1);
+        const drawMix = pose.rise * (1 - pose.fanAmt);
+        const targetY = lerp(lerp(0, 0.85, drawMix), -0.06, pose.fanAmt);
+        const dist = lerp(lerp(5.2, 7.8, drawMix), 5.6, pose.fanAmt);
+        stage.camera.position.set(0.5, targetY + 0.8, dist);
+        stage.camera.lookAt(0, targetY, 0);
         stage.render();
       },
     };
   }
 
-  // Moves share a clean paper studio with soft shadows and matte charcoal mannequin fingers
+  // Shared clean paper studio for the six moves (soft inter-card shadows, no hard horizon)
   const stage = createStage({
     width,
     height,
-    bg: PAPER,
-    groundY: -2.6,
-    camPos: [0, 0.9, 10.2],
+    bg: STUDIO_GREY,
+    groundY: null,
+    camPos: [0, 0.6, 9.2],
     target: [0, 0.1, 0],
-    fov: 33,
+    fov: 32,
   });
 
   if (kind === "thumb-fan" || kind === "pressure-fan") {
@@ -1184,73 +1237,88 @@ function createVideoRig(kind: VideoKind, width: number, height: number): CachedV
     const deck = createDeckCards({ anisotropy: aniso, shadow: true });
     pivotHolder.add(deck.group);
 
-    const thumbLeft = createFinger(0.26, 2.4);
-    const thumbRight = createFinger(0.26, 2.4);
-    const supportFinger1 = createFinger(0.21, 2.2, "#242422");
-    const supportFinger2 = createFinger(0.21, 2.2, "#242422");
-    stage.scene.add(thumbLeft, thumbRight, supportFinger1, supportFinger2);
+    const thumbL = createFingerRig(0.25, 2.2);
+    const thumbR = createFingerRig(0.25, 2.2);
+    const indexBack = createFingerRig(0.21, 2.2, "#222220");
+    const midBack = createFingerRig(0.2, 2.2, "#222220");
+    stage.scene.add(thumbL, thumbR, indexBack, midBack);
+
+    const isPressure = kind === "pressure-fan";
+    const camOffset = isPressure ? new THREE.Vector3(-2.4, 1.5, 0) : new THREE.Vector3(0.8, 1.1, 0);
 
     return {
       kind,
+      width,
+      height,
+      scene: stage.scene,
+      camera: stage.camera,
+      cardBodies: [deck.bodyMesh],
       dispose: () => deck.dispose(),
       renderFrame(t) {
-        const fan = envWindow(t, 0.06, 0.42, 0.62, 0.96);
-        const angleArc = fan * (128 * Math.PI) / 180;
+        const u = ((t % 1) + 1) % 1;
+        const fan = isPressure
+          ? window01(u, 0.08, 0.4, 0.62, 0.94)
+          : window01(u, 0.05, 0.35, 0.66, 0.95);
+        const arcRad = (128 * Math.PI) / 180;
+        fanSpreadCards(deck.setCardLocal, deck.commit, arcRad, fan, -0.88, CARD_H * 0.42);
 
-        // Turn dorsal backs toward +Z camera (rotation.y ~ π) and tilt for a clean 3/4 studio view
-        pivotHolder.rotation.set(-0.18, Math.PI - 0.3 + fan * 0.1, 0.22 - fan * 0.16);
-        pivotHolder.position.set(0, 0.45, 0);
+        pivotHolder.rotation.set(-0.16, Math.PI - 0.26 + fan * 0.08, 0.14 - fan * 0.08);
+        pivotHolder.position.set(0, 0.55, 0);
         pivotHolder.updateMatrixWorld(true);
+        deck.group.updateMatrixWorld(true);
 
-        const pivotOffset = CARD_H * 0.42;
-        const fanPivotY = -0.88;
-        for (let i = 0; i < 52; i++) {
-          const uNorm = (i / 51) * 2 - 1;
-          const sweep = uNorm * angleArc * 0.5;
-          const rotZ = -sweep;
-          const fx = -pivotOffset * Math.sin(rotZ);
-          const fy = fanPivotY + pivotOffset * Math.cos(rotZ);
-          const sx = 0;
-          const sy = -0.1; // stack center relative to pivotHolder
-          const px = lerp(sx, fx, fan);
-          const py = lerp(sy, fy, fan);
-          const sz = (i - 25.5) * 0.0065;
-          const fz = (i - 25.5) * 0.0086;
-          deck.setCardLocal(i, px, py, lerp(sz, fz, fan), 0, 0, lerp(0, rotZ, fan));
-        }
-        deck.commit();
+        const pivotW = new THREE.Vector3(0, -0.88, 0).applyMatrix4(pivotHolder.matrixWorld);
+        const upW = new THREE.Vector3(0, 1, 0).applyQuaternion(pivotHolder.quaternion);
+        const rightW = new THREE.Vector3(1, 0, 0).applyQuaternion(pivotHolder.quaternion);
+        const frontW = new THREE.Vector3(0, 0, 1).applyQuaternion(pivotHolder.quaternion);
 
-        // Left thumb anchors at bottom-left pivot in deck local -> convert to world
-        const pivotWorld = new THREE.Vector3(0, fanPivotY + 0.05, 0.25).applyMatrix4(pivotHolder.matrixWorld);
-        thumbLeft.position.copy(pivotWorld).add(new THREE.Vector3(-0.22, -0.1, 0.38));
-        thumbLeft.rotation.set(0.65, 0.1, 0.45);
-
-        // Right thumb sweeps across the upper-left rim along the fan arc
-        const sweepAng = -angleArc * 0.5 + 0.3;
-        const localTip = new THREE.Vector3(
-          Math.sin(sweepAng) * 1.55 - 0.25,
-          fanPivotY + Math.cos(sweepAng) * 1.55 + 0.15,
-          0.35,
+        // Anchoring thumb pad rests on front of pivot (offset outward along frontW so it never penetrates cards)
+        placeFingerTip(
+          thumbL,
+          pivotW.clone().addScaledVector(frontW, 0.31).addScaledVector(upW, 0.12),
+          frontW.clone().multiplyScalar(0.75).addScaledVector(rightW, isPressure ? 0.35 : 0.5).addScaledVector(upW, 0.3),
         );
-        const tipWorld = localTip.applyMatrix4(pivotHolder.matrixWorld);
-        thumbRight.position.copy(tipWorld).add(new THREE.Vector3(-0.28 - fan * 0.18, 0.42, 0.52));
-        thumbRight.rotation.set(0.6, 0, 0.55 - fan * 0.35);
 
-        supportFinger1.position.copy(pivotWorld).add(new THREE.Vector3(0.28, 0.38, -0.32));
-        supportFinger1.rotation.set(-0.55, 0, -0.25);
-        supportFinger2.position.copy(pivotWorld).add(new THREE.Vector3(0.58, 0.55, -0.36));
-        supportFinger2.rotation.set(-0.55, 0, -0.35);
-
-        if (kind === "pressure-fan") {
-          // Second thumb presses opposite top corner rather than drawing across
-          thumbLeft.position.copy(pivotWorld).add(new THREE.Vector3(-0.55 - fan * 0.12, -0.05, 0.42));
-          thumbLeft.rotation.set(0.5, 0, 0.15);
-          stage.camera.position.set(-2.6, 1.8, 9.8);
-          stage.camera.lookAt(0, 0.2, 0);
+        if (isPressure) {
+          // Second thumb presses opposite bottom corner while both thumbs shear outward into the fan
+          const cornerLocal = new THREE.Vector3(lerp(0.35, 1.35, fan), -0.2, 0.24).applyMatrix4(pivotHolder.matrixWorld);
+          placeFingerTip(
+            thumbR,
+            cornerLocal,
+            frontW.clone().multiplyScalar(0.75).addScaledVector(rightW, -0.55),
+          );
         } else {
-          stage.camera.position.set(0.6, 1.2, 10.4);
-          stage.camera.lookAt(0, 0.25, 0);
+          // Thumb draws along the top rim of the spreading cards
+          const cardIdx = Math.round(lerp(47, 5, fan));
+          const m = new THREE.Matrix4();
+          deck.bodyMesh.getMatrixAt(cardIdx, m);
+          const cardCenter = new THREE.Vector3().setFromMatrixPosition(m).applyMatrix4(deck.group.matrixWorld);
+          const tipPos = cardCenter
+            .clone()
+            .addScaledVector(upW, 0.42)
+            .addScaledVector(rightW, -0.32)
+            .addScaledVector(frontW, 0.34);
+          placeFingerTip(
+            thumbR,
+            tipPos,
+            frontW.clone().multiplyScalar(0.72).addScaledVector(rightW, -0.45).addScaledVector(upW, -0.2),
+          );
         }
+
+        // Support index & middle behind pivot
+        placeFingerTip(
+          indexBack,
+          pivotW.clone().addScaledVector(frontW, -0.36).addScaledVector(rightW, 0.12).addScaledVector(upW, 0.45),
+          frontW.clone().multiplyScalar(0.6).addScaledVector(rightW, 0.35),
+        );
+        placeFingerTip(
+          midBack,
+          pivotW.clone().addScaledVector(frontW, -0.38).addScaledVector(rightW, 0.42).addScaledVector(upW, 0.55),
+          frontW.clone().multiplyScalar(0.6).addScaledVector(rightW, 0.4),
+        );
+
+        stage.camera.position.set(camOffset.x, camOffset.y, 9.4);
+        stage.camera.lookAt(0, 0.25, 0);
         stage.render();
       },
     };
@@ -1258,75 +1326,67 @@ function createVideoRig(kind: VideoKind, width: number, height: number): CachedV
 
   if (kind === "charlier-cut") {
     const root = new THREE.Group();
+    root.rotation.set(0.55, -0.35, 0.08);
     stage.scene.add(root);
     const lower = createDeckCards({ count: 26, startIndex: 0, anisotropy: aniso, shadow: true });
     const upper = createDeckCards({ count: 26, startIndex: 26, anisotropy: aniso, shadow: true });
+    layoutFlatPacket(lower, 26);
+    layoutFlatPacket(upper, 26);
     root.add(lower.group, upper.group);
 
-    const thumb = createFinger(0.26, 2.4);
-    const index = createFinger(0.22, 2.4);
-    const ring = createFinger(0.21, 2.2, "#242422");
-    stage.scene.add(thumb, index, ring);
-
-    const layoutPacket = (d: DeckMaterialsSet) => {
-      for (let i = 0; i < 26; i++) d.setCardLocal(i, 0, (i - 12.5) * 0.0066, 0, 0, 0, 0);
-      // Re-stack along Y by rotating group? Instead build packet along Z then rotate group X by -90° so Z becomes Y!
-      for (let i = 0; i < 26; i++) d.setCardLocal(i, 0, 0, (i - 12.5) * 0.0066, 0, 0, 0);
-      d.commit();
-      d.group.rotation.x = -Math.PI / 2; // thickness Z maps to +Y (vertical stack)
-      d.group.updateMatrixWorld(true);
-    };
-    layoutPacket(lower);
-    layoutPacket(upper);
+    const thumb = createFingerRig(0.25, 2.2);
+    const index = createFingerRig(0.22, 2.2);
+    const middle = createFingerRig(0.22, 2.2, "#222220");
+    stage.scene.add(thumb, index, middle);
 
     return {
       kind,
+      width,
+      height,
+      scene: stage.scene,
+      camera: stage.camera,
+      cardBodies: [lower.bodyMesh, upper.bodyMesh],
       dispose() {
         lower.dispose();
         upper.dispose();
       },
       renderFrame(t) {
-        // Charlier choreography: top packet pushed out, orbits around thumb, lands below/above and returns
-        const env = envWindow(t, 0.05, 0.45, 0.58, 0.95);
-        const swing = env * Math.PI; // 0 -> π -> 0
-
-        root.rotation.set(0.22, -0.3, 0.12);
-        root.position.set(0, -0.15, 0);
+        const u = ((t % 1) + 1) % 1;
+        const poses = charlierPackets(u);
+        [lower, upper].forEach((d, i) => {
+          const p = poses[i];
+          d.group.position.set(p.x, p.y, p.z);
+          d.group.rotation.set(p.rx, p.ry, p.rz);
+        });
         root.updateMatrixWorld(true);
 
-        // Lower packet stays anchored to thumb base; upper packet pivots around thumb corner
-        const pivotLocal = new THREE.Vector3(-0.56, 0, -0.22); // thumb side of packet
-        const r = 0.62;
-        // Rotate upper packet position around thumb pivot in XY plane by swing
-        const startOffset = new THREE.Vector3(0, 0.19, 0); // half thickness above lower
-        const rotated = startOffset.clone().applyAxisAngle(new THREE.Vector3(0, 0, 1), swing);
-        // Add outward clearance arc so packets never pass through each other
-        const clearance = Math.sin(env * Math.PI) * 0.55;
-        upper.group.position.set(
-          pivotLocal.x - (pivotLocal.x * Math.cos(swing) - pivotLocal.y * Math.sin(swing)) + rotated.x,
-          pivotLocal.y - (pivotLocal.x * Math.sin(swing) + pivotLocal.y * Math.cos(swing)) + rotated.y + 0.19,
-          clearance,
+        const up = new THREE.Vector3(0, 1, 0).applyQuaternion(root.quaternion);
+        const right = new THREE.Vector3(1, 0, 0).applyQuaternion(root.quaternion);
+        const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(root.quaternion);
+
+        const lowerW = lower.group.position.clone().applyMatrix4(root.matrixWorld);
+        const upperW = upper.group.position.clone().applyMatrix4(root.matrixWorld);
+
+        // Thumb & middle hold lower packet sides from outside card bounds
+        placeFingerTip(
+          thumb,
+          lowerW.clone().addScaledVector(right, -0.88).addScaledVector(up, 0.04).addScaledVector(fwd, 0.3),
+          right.clone().multiplyScalar(0.85).addScaledVector(up, -0.15),
         );
-        upper.group.rotation.set(-Math.PI / 2, 0, -swing * 0.95);
-        lower.group.position.set(0, -0.19, 0);
-        lower.group.rotation.set(-Math.PI / 2, 0, swing * 0.12);
+        placeFingerTip(
+          middle,
+          lowerW.clone().addScaledVector(right, 0.88).addScaledVector(up, 0.04).addScaledVector(fwd, -0.2),
+          right.clone().multiplyScalar(-0.85).addScaledVector(up, -0.15),
+        );
+        // Index finger follows upper packet from above/outside and guides its swing
+        placeFingerTip(
+          index,
+          upperW.clone().addScaledVector(right, -0.35).addScaledVector(up, 0.32).addScaledVector(fwd, 0.65),
+          right.clone().multiplyScalar(0.2).addScaledVector(up, -0.35).addScaledVector(fwd, 0.85),
+        );
 
-        // Place hands relative to lower packet
-        const baseM = root.matrixWorld;
-        const tp = new THREE.Vector3(-0.85, -0.35, 0.15).applyMatrix4(baseM);
-        thumb.position.copy(tp);
-        thumb.rotation.set(0.25, 0, 0.95);
-
-        const ip = new THREE.Vector3(0.72, 0.32 + env * 0.1, 0.25 + clearance).applyMatrix4(baseM);
-        index.position.copy(ip);
-        index.rotation.set(0.35, 0, -0.85);
-
-        const rp = new THREE.Vector3(0.25, -0.5, -0.35).applyMatrix4(baseM);
-        ring.position.copy(rp);
-        ring.rotation.set(-0.5, 0, -0.4);
-
-        stage.camera.position.set(1.2, 1.8, 9.6);
-        stage.camera.lookAt(0, 0.05, 0);
+        stage.camera.position.set(0.8, 1.4, 9.8);
+        stage.camera.lookAt(-0.15, 0.35, 0);
         stage.render();
       },
     };
@@ -1334,163 +1394,153 @@ function createVideoRig(kind: VideoKind, width: number, height: number): CachedV
 
   if (kind === "sybil-cut") {
     const root = new THREE.Group();
+    root.rotation.set(0.48, -0.32, 0.06);
     stage.scene.add(root);
-    const pA = createDeckCards({ count: 18, startIndex: 0, anisotropy: aniso, shadow: true });
-    const pB = createDeckCards({ count: 17, startIndex: 18, anisotropy: aniso, shadow: true });
-    const pC = createDeckCards({ count: 17, startIndex: 35, anisotropy: aniso, shadow: true });
-    root.add(pA.group, pB.group, pC.group);
+    const decks = [
+      createDeckCards({ count: 18, startIndex: 0, anisotropy: aniso, shadow: true }),
+      createDeckCards({ count: 17, startIndex: 18, anisotropy: aniso, shadow: true }),
+      createDeckCards({ count: 17, startIndex: 35, anisotropy: aniso, shadow: true }),
+    ];
+    layoutFlatPacket(decks[0], 18);
+    layoutFlatPacket(decks[1], 17);
+    layoutFlatPacket(decks[2], 17);
+    decks.forEach((d) => root.add(d.group));
 
-    const thumb = createFinger(0.25, 2.3);
-    const index = createFinger(0.22, 2.3);
-    stage.scene.add(thumb, index);
+    const thumb = createFingerRig(0.25, 2.2);
+    const index = createFingerRig(0.23, 2.2);
+    const pinkySide = createFingerRig(0.21, 2.1, "#222220");
+    stage.scene.add(thumb, index, pinkySide);
 
     return {
       kind,
+      width,
+      height,
+      scene: stage.scene,
+      camera: stage.camera,
+      cardBodies: decks.map((d) => d.bodyMesh),
       dispose() {
-        pA.dispose();
-        pB.dispose();
-        pC.dispose();
+        decks.forEach((d) => d.dispose());
       },
       renderFrame(t) {
-        const orbit = envWindow(t, 0.06, 0.45, 0.56, 0.94);
-        const angle = orbit * Math.PI * 2;
-        const spread = Math.sin(orbit * Math.PI); // 0 at ends -> seamless stack, peaks mid-orbit
-
-        root.rotation.set(0.26, -0.32, 0.06);
-        root.position.set(0, 0.05, 0);
-
-        const packets: { d: DeckMaterialsSet; offset: number; phase: number; stackY: number }[] = [
-          { d: pA, offset: 0, phase: 0, stackY: -0.22 },
-          { d: pB, offset: (Math.PI * 2) / 3, phase: 2.1, stackY: 0 },
-          { d: pC, offset: (4 * Math.PI) / 3, phase: 4.2, stackY: 0.22 },
-        ];
-
-        for (const p of packets) {
-          for (let i = 0; i < 18 && i < p.d.bodyMesh.count; i++) {
-            p.d.setCardLocal(i, 0, 0, (i - (p.d.bodyMesh.count - 1) / 2) * 0.0066, 0, 0, 0);
-          }
-          p.d.commit();
-          const a = angle + p.offset;
-          const rad = 0.52 * spread;
-          p.d.group.position.set(
-            Math.cos(a) * rad,
-            p.stackY * (1 - spread) + Math.sin(a * 2 + p.phase) * 0.32 * spread,
-            Math.sin(a) * rad * 0.85 + p.stackY * spread * 1.4,
-          );
-          p.d.group.rotation.set(-Math.PI / 2, orbit * 0.6 * Math.sin(p.phase + 1), angle * 0.5 * spread + p.offset * 0.15 * spread);
-        }
-
-        const baseM = root.matrixWorld;
-        thumb.position.copy(new THREE.Vector3(-0.9 - spread * 0.25, 0.05, 0.3).applyMatrix4(baseM));
-        thumb.rotation.set(0.4, 0, 0.9);
-        index.position.copy(new THREE.Vector3(0.85 + spread * 0.25, 0.2, 0.4).applyMatrix4(baseM));
-        index.rotation.set(0.4, 0, -0.9);
-
-        stage.camera.position.set(0.4, 2.1, 10.2);
-        stage.camera.lookAt(0, 0.05, 0);
-        stage.render();
-      },
-    };
-  }
-
-  if (kind === "card-isolation") {
-    const root = new THREE.Group();
-    stage.scene.add(root);
-    // 51 static cards + 1 distinct isolated card (Ace of spades front index 0)
-    const block = createDeckCards({ count: 51, startIndex: 1, anisotropy: aniso, shadow: true });
-    const iso = createDeckCards({ count: 1, startIndex: 0, anisotropy: aniso, shadow: true });
-    root.add(block.group, iso.group);
-
-    for (let i = 0; i < 51; i++) {
-      block.setCardLocal(i, 0, 0, (i - 25) * 0.0065, 0, 0, 0);
-    }
-    block.commit();
-
-    const thumb = createFinger(0.25, 2.3);
-    const index = createFinger(0.2, 2.2);
-    stage.scene.add(thumb, index);
-
-    return {
-      kind,
-      dispose() {
-        block.dispose();
-        iso.dispose();
-      },
-      renderFrame(t) {
-        const lift = envWindow(t, 0.06, 0.32, 0.74, 0.96);
-        const spin = smoothstep(0.28, 0.72, t) * (Math.PI * 2);
-
-        root.rotation.set(0.14, -0.28, -0.12);
-        root.position.set(0, -0.2, 0);
+        const u = ((t % 1) + 1) % 1;
+        const poses = sybilPackets(u);
+        decks.forEach((d, i) => {
+          const p = poses[i];
+          d.group.position.set(p.x, p.y, p.z);
+          d.group.rotation.set(p.rx, p.ry, p.rz);
+        });
         root.updateMatrixWorld(true);
 
-        // Lift card straight up along deck's local Y, spin 360° around its long axis, then return
-        const localPos = new THREE.Vector3(0, lift * 2.35, 0);
-        iso.group.position.copy(localPos);
-        iso.group.rotation.set(0, spin, 0);
-        iso.group.updateMatrixWorld(true);
-        // Apply same orientation as deck block for the 51 static cards
-        block.group.position.set(0, 0, 0);
+        const up = new THREE.Vector3(0, 1, 0).applyQuaternion(root.quaternion);
+        const right = new THREE.Vector3(1, 0, 0).applyQuaternion(root.quaternion);
+        const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(root.quaternion);
 
-        const m = root.matrixWorld;
-        thumb.position.copy(new THREE.Vector3(-0.72, -0.4, 0.28).applyMatrix4(m));
-        thumb.rotation.set(0.35, 0, 0.6);
-        index.position.copy(new THREE.Vector3(0.62, 0.6 + lift * 2.15, 0.22).applyMatrix4(m));
-        index.rotation.set(0.4, 0, -0.5);
+        // Hands orbit gently outside the three packets' bounding envelope (never cross card interiors)
+        const lowerW = decks[0].group.position.clone().applyMatrix4(root.matrixWorld);
+        placeFingerTip(
+          thumb,
+          lowerW.clone().addScaledVector(right, -1.05).addScaledVector(up, 0.02).addScaledVector(fwd, 0.3),
+          right.clone().multiplyScalar(0.85).addScaledVector(up, 0.1),
+        );
+        const topW = decks[2].group.position.clone().applyMatrix4(root.matrixWorld);
+        placeFingerTip(
+          index,
+          topW.clone().addScaledVector(right, 1.08).addScaledVector(up, 0.08).addScaledVector(fwd, 0.25),
+          right.clone().multiplyScalar(-0.85).addScaledVector(up, -0.1),
+        );
+        placeFingerTip(
+          pinkySide,
+          lowerW.clone().addScaledVector(right, -0.4).addScaledVector(up, -0.32).addScaledVector(fwd, -0.9),
+          up.clone().multiplyScalar(0.65).addScaledVector(fwd, 0.6),
+        );
 
-        stage.camera.position.set(0.2, 1.5, 10.8);
-        stage.camera.lookAt(0, 0.55, 0);
+        stage.camera.position.set(0.4, 1.2, 11.2);
+        stage.camera.lookAt(0, 0, 0);
         stage.render();
       },
     };
   }
 
-  // orbit-isolation
+  // Isolations: shared 51-card block + 1 distinct Ace of spades
+  const isOrbit = kind === "orbit-isolation";
   const root = new THREE.Group();
+  root.rotation.set(isOrbit ? -0.32 : -0.26, isOrbit ? -0.38 : -0.3, isOrbit ? -0.14 : -0.08);
+  root.position.set(isOrbit ? 0.25 : 0, -0.55, 0);
   stage.scene.add(root);
+
   const block = createDeckCards({ count: 51, startIndex: 1, anisotropy: aniso, shadow: true });
   const iso = createDeckCards({ count: 1, startIndex: 0, anisotropy: aniso, shadow: true });
-  root.add(block.group, iso.group);
-  for (let i = 0; i < 51; i++) block.setCardLocal(i, 0, 0, (i - 25) * 0.0065, 0, 0, 0);
+  for (let i = 0; i < 51; i++) {
+    block.setCardLocal(i, 0, 0, (i - 25) * PACKET_PITCH, 0, 0, 0);
+  }
   block.commit();
+  root.add(block.group, iso.group);
 
-  const thumb = createFinger(0.25, 2.3);
-  stage.scene.add(thumb);
+  const thumb = createFingerRig(0.25, 2.2);
+  const index = createFingerRig(0.21, 2.2);
+  const guide = createFingerRig(0.21, 2.2, "#222220");
+  stage.scene.add(thumb, index, guide);
 
   return {
     kind,
+    width,
+    height,
+    scene: stage.scene,
+    camera: stage.camera,
+    cardBodies: [block.bodyMesh, iso.bodyMesh],
     dispose() {
       block.dispose();
       iso.dispose();
     },
     renderFrame(t) {
-      const fly = envWindow(t, 0.06, 0.24, 0.78, 0.96);
-      const loopAngle = smoothstep(0.2, 0.8, t) * Math.PI * 2;
-
-      root.rotation.set(0.3, -0.35, -0.22);
-      root.position.set(-0.35, -0.55, 0);
+      const u = ((t % 1) + 1) % 1;
+      const p = isOrbit ? orbitIsolationPose(u) : isolationPose(u);
+      iso.group.position.set(p.isoX, p.isoY, p.isoZ);
+      iso.group.rotation.set(p.isoRx, p.isoRy, p.isoRz);
       root.updateMatrixWorld(true);
 
-      // Circular orbital path above deck, exact start=end when fly=0
-      const r = fly * 1.75;
-      const a = loopAngle + 0.4;
-      iso.group.position.set(
-        Math.cos(a) * r * 0.55,
-        1.05 + fly * 0.65 + Math.sin(a) * r * 0.62,
-        Math.sin(a) * r * 0.45 + fly * 0.35,
+      const rootQ = root.getWorldQuaternion(new THREE.Quaternion());
+      const localUp = new THREE.Vector3(0, 1, 0).applyQuaternion(rootQ);
+      const localRight = new THREE.Vector3(1, 0, 0).applyQuaternion(rootQ);
+      const localFront = new THREE.Vector3(0, 0, 1).applyQuaternion(rootQ);
+
+      // Dealer thumb & index hold bottom corners of the 51-card block (offset in front of front face)
+      placeFingerTip(
+        thumb,
+        new THREE.Vector3(-0.68, -0.74, 0.36).applyMatrix4(root.matrixWorld),
+        localFront.clone().multiplyScalar(0.65).addScaledVector(localRight, 0.4).addScaledVector(localUp, 0.25),
       );
-      iso.group.rotation.set(
-        fly * Math.sin(a) * 0.45,
-        fly * Math.cos(a) * 0.65,
-        fly * Math.sin(a + 0.8) * 0.5,
+      placeFingerTip(
+        index,
+        new THREE.Vector3(0.7, -0.72, 0.34).applyMatrix4(root.matrixWorld),
+        localFront.clone().multiplyScalar(0.65).addScaledVector(localRight, -0.4).addScaledVector(localUp, 0.25),
       );
 
-      thumb.position.copy(new THREE.Vector3(-0.85, -0.45, 0.35).applyMatrix4(root.matrixWorld));
-      thumb.rotation.set(0.3, 0, 0.75);
+      // Guiding hand follows isolated card in front of its plane (offset along card normal so never crosses it)
+      const isoQ = iso.group.getWorldQuaternion(new THREE.Quaternion());
+      const isoNormal = new THREE.Vector3(0, 0, 1).applyQuaternion(isoQ);
+      const isoW = iso.group.getWorldPosition(new THREE.Vector3());
+      const liftFactor = clamp01Local((isoW.y - root.position.y) / 2.0);
+      const guideTip = isoW
+        .clone()
+        .addScaledVector(localRight, 0.78)
+        .addScaledVector(localUp, 0.38)
+        .addScaledVector(localFront, 0.42 * liftFactor + 0.08)
+        .addScaledVector(isoNormal, 0.08);
+      placeFingerTip(
+        guide,
+        guideTip,
+        localFront.clone().multiplyScalar(0.7).addScaledVector(localRight, -0.5).addScaledVector(localUp, -0.2),
+      );
 
-      stage.camera.position.set(0.2, 1.8, 10.8);
-      stage.camera.lookAt(0, 0.35, 0);
+      const targetY = root.position.y + 0.35 + liftFactor * 1.05;
+      stage.camera.position.set(isOrbit ? 0.9 : 0.45, targetY + 0.75, isOrbit ? 9.6 : 9.2);
+      stage.camera.lookAt(0.1, targetY, 0);
       stage.render();
     },
   };
+}
+
+function clamp01Local(v: number) {
+  return Math.min(1, Math.max(0, v));
 }

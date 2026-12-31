@@ -9,6 +9,7 @@ const entries = [
   ["src/lib/three/textures.ts", "textures.js"],
   ["src/lib/three/models.ts", "models.js"],
   ["src/lib/three/specModels.ts", "specModels.js"],
+  ["src/lib/three/movesChoreo.ts", "movesChoreo.js"],
   ["scripts/studio/scenes.ts", "scenes.js"],
 ];
 
