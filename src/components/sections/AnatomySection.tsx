@@ -67,11 +67,11 @@ export default function AnatomySection() {
 
   return (
     <section ref={section} id="spec-sheet" data-active-layer={active} className="relative grid bg-carbon text-paper md:min-h-screen md:grid-cols-2">
-      <div className="relative flex items-center justify-center overflow-hidden border-b border-graphite p-6 md:border-b-0 md:border-r md:p-10">
+      <div className="relative flex items-center justify-center overflow-hidden border-b border-graphite p-6 md:border-b-0 md:border-r md:p-12">
         <div data-deck-anchor="anatomy" className="relative flex h-[340px] w-[280px] items-center justify-center sm:h-[420px] sm:w-[300px] md:h-[460px] md:w-[380px]">
           <div className="anatomy-2d-fallback relative h-full w-full">
             {layers.map((layer, index) => (
-              <div key={layer[0]} className="absolute left-1/2 top-1/2 h-[240px] w-[170px] border border-silver/45 transition-all duration-700 sm:h-[280px] sm:w-[200px]" style={{ transform: `translate(-50%, calc(-50% + ${(index - active) * 26}px)) rotate(${-20 + index * 13 + active * 2}deg)`, background: index === 0 ? "#F5F5F3" : index === 1 ? "#A6A6A6" : index === 2 ? "#E8E8E6" : "#171717", zIndex: 4 - index, opacity: index <= active ? 1 : 0.25 }} />
+              <div key={layer[0]} className="absolute left-1/2 top-1/2 h-[240px] w-[170px] border border-silver transition-all duration-700 sm:h-[280px] sm:w-[200px]" style={{ transform: `translate(-50%, calc(-50% + ${(index - active) * 26}px)) rotate(${-20 + index * 13 + active * 2}deg)`, background: index === 0 ? "#F5F5F3" : index === 1 ? "#A6A6A6" : index === 2 ? "#E8E8E6" : "#171717", zIndex: 4 - index, opacity: index <= active ? 1 : 0.25 }} />
             ))}
           </div>
         </div>
@@ -81,7 +81,7 @@ export default function AnatomySection() {
           <button type="button" key={layer[0]} onClick={() => { setActive(index); deckJourney.anatomyActive = index; deckJourney.invalidate?.(); }} className={`grid grid-cols-[44px_1fr] border-b border-graphite py-5 text-left transition-opacity ${index === active ? "opacity-100" : "opacity-35"}`}>
             <span className="caption-sans text-silver">{layer[0]}</span>
             <span>
-              <strong className="subheading-serif block font-normal">{layer[1]}</strong>
+              <strong className="heading-sm block font-normal text-paper">{layer[1]}</strong>
               <span className="caption-sans mt-2 block text-silver">{layer[2]} — {layer[3]}</span>
             </span>
           </button>

@@ -21,16 +21,18 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const product = products.find((item) => item.slug === slug);
   if (!product) notFound();
   return (
-    <section className="grid bg-concrete pt-[72px] md:min-h-[calc(100vh-72px)] md:grid-cols-2">
+    <section className="grid bg-paper pt-[120px] md:min-h-[calc(100vh-120px)] md:grid-cols-2">
       <div className="card-art aspect-square border-b border-stone md:border-b-0 md:border-r"><div className="card-object"><div className="card-face card-front" /><div className="card-face card-back" /></div></div>
       <div className="flex flex-col p-8 md:p-12 lg:p-16">
         <div>
-          <h1 className="display-serif">{product.name}</h1>
-          <p className="mt-6 max-w-md text-[20px] leading-[1.4] text-graphite">{product.edition} — engineered for clean fans, packet cuts and controlled aerials.</p>
+          <h1 className="display-serif text-ink">{product.name}</h1>
+          <p className="mt-6 max-w-md text-[16px] leading-[1.5] text-graphite">{product.edition} — engineered for clean fans, packet cuts and controlled aerials.</p>
         </div>
         <div className="mt-auto pt-16">
           <ProductActions product={product} />
-          <Link href="/shop" className="editorial-link caption-sans mt-8 inline-block font-medium">Return to shop</Link>
+          <Link href="/shop" className="btn-text mt-6">
+            Return to shop <span aria-hidden="true">→</span>
+          </Link>
         </div>
       </div>
     </section>
